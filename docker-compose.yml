@@ -1,0 +1,17 @@
+services:
+  nabzcoin:
+    build: .
+    container_name: nabzcoin-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_PATH: /app/data/nabzcoin.db
+      PORT: ${PORT:-8080}
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+    volumes:
+      - nabzcoin_data:/app/data
+
+volumes:
+  nabzcoin_data:

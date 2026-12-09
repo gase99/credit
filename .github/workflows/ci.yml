@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+      - name: نصب Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: نصب وابستگی‌ها
+        run: python -m pip install -r requirements-dev.txt
+      - name: بررسی Ruff
+        run: ruff check .
+      - name: اجرای آزمون‌ها
+        run: pytest
