@@ -32,25 +32,28 @@
 - [ ] تست اجرای هم‌زمان و اثبات رفتار عدم ارسال تکراری
 
 ## فاز چهار — Mini App
-- [ ] React + TypeScript + Vite در پوشهٔ جدا از runtime
-- [ ] Telegram Mini App SDK و رابط فارسی RTL
-- [ ] endpointهای امن با اتکا به ctx.initData تأییدشدهٔ پلتفرم
-- [ ] اتصال داده و تست موبایل
+- [x] React 18 + TypeScript + Vite در پوشهٔ جدا از runtime
+- [x] Telegram Mini App SDK و رابط فارسی RTL
+- [x] endpointهای امن با اتکا به ctx.initData تأییدشدهٔ پلتفرم
+- [x] اتصال داده، نشان‌شده‌ها، هشدارها و تنظیمات
+- [ ] تست موبایل واقعی داخل Telegram
 
 ## فاز پنج — AI و انتشار
 - [ ] OpenRouter و Gemini fallback با quota guard قابل تنظیم
-- [x] CI پایه برای اجرای تست‌های واحد JavaScript
-- [ ] lint/typecheck/build و تست‌های یکپارچه
+- [x] CI برای syntax check، تست واحد، TypeScript و build فرانت‌اند
+- [ ] lint و تست‌های یکپارچهٔ runtime
 - [ ] راهنمای فارسی setup، migrate و deploy بر اساس CLI واقعی
 - [ ] بازبینی امنیت و پذیرش کاربر پیش از Deploy
 
 ## وضعیت فعلی و محدودیت‌ها
 - شاخهٔ توسعه: `feature/nabzcoin-js-rewrite`
 - نسخهٔ Python در ریشهٔ مخزن تغییر نکرده است.
-- CI واحد برای محاسبات اندیکاتور در GitHub Actions موفق شده است؛ این نتیجه اجرای کد روی tgcloud نیست.
+- GitHub Actions برای syntax ماژول‌های tgcloud، تست واحد اندیکاتورها و build/typecheck فرانت‌اند موفق شده است.
+- موفقیت CI به معنی اجرای handlerها روی runtime واقعی tgcloud یا اعمال migration نیست.
 - هیچ `tgcloud push` یا `tgcloud migrate` تولیدی انجام نشده است.
 - task هشدار و schedule هنوز باید با `tgcloud run` و در محیط آزمایشی پلتفرم اعتبارسنجی شوند.
 - ادعای «احتمال موفقیت» برای confidence وجود ندارد؛ confidence فقط امتیاز داخلی الگوریتم است.
+- دسترسی CLI به ربات و token لازم برای اجرای `tgcloud run` در این مرحله استفاده نشده است.
 
 ## معیار پایان
 هر قابلیت تنها زمانی Done است که کد، تست، نتیجهٔ اجرا و مسیر/commit مربوطه ثبت شده باشد. ساخت فایل یا نوشتن مستند به‌تنهایی به معنی تکمیل قابلیت نیست.
