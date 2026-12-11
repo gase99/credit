@@ -29,6 +29,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --ignore-scripts
+      - name: Validate project config and CLI availability
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('tgcloud.jsonc', 'utf8'))"
+          npx tgcloud --help
       - name: Check deployed JavaScript syntax
         run: find tgcloud -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run unit tests
