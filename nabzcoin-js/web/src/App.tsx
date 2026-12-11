@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { AppRoot } from '@telegram-apps/telegram-ui';
 import {
   callEndpoint,
@@ -85,7 +86,7 @@ function price(value: number, persian = false) {
 
 function change(value: number, persian = false) {
   const prefix = value > 0 ? '+' : '';
-  return number(value, 2, persian) + prefix + '%';
+  return prefix + number(value, 2, persian) + '%';
 }
 
 export default function App() {
@@ -208,7 +209,7 @@ export default function App() {
     }
     setBusy(true);
     try {
-      const updated = await callEndpoint<UserPreferences>('updateSettings', input);
+      const updated = await callEndpoint<Pick<UserPreferences, 'digitStyle' | 'notificationsEnabled'>>('updateSettings', input);
       setDashboard({ ...dashboard, user: { ...dashboard.user, ...updated } });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'ذخیره تنظیمات ناموفق بود.');
