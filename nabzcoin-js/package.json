@@ -1,0 +1,18 @@
+{
+  "name": "nabzcoin-js",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "بازنویسی JavaScript ربات نبض‌کوین روی Telegram Serverless",
+  "scripts": {
+    "test": "node --test",
+    "tgcloud:status": "tgcloud status",
+    "tgcloud:diff": "tgcloud diff",
+    "tgcloud:run:message": "tgcloud run handlers/message",
+    "deploy": "tgcloud push",
+    "migrate": "tgcloud migrate"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "^0.3.0"
+  }
+}
