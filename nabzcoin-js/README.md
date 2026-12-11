@@ -2,7 +2,7 @@
 
 بازنویسی JavaScript ربات فارسی NabzCoin در کنار نسخهٔ Python موجود. کد Python در ریشهٔ مخزن مرجع است و این پروژه فقط در پوشهٔ `nabzcoin-js/` توسعه می‌یابد.
 
-> **وضعیت فعلی:** اسکلت اولیه به نسخهٔ کاربردی نزدیک شده است؛ دستورات پایه، callbackها، ذخیره‌سازی، دریافت بازار، تحلیل RSI/MACD واقعی و worker هشدار قیمت پیاده‌سازی شده‌اند. با این حال هنوز روی محیط tgcloud اجرا یا Deploy نشده و Mini App و آزمون یکپارچهٔ runtime باقی مانده‌اند.
+> **وضعیت فعلی:** دستورات اصلی، callbackها، ذخیره‌سازی، دریافت بازار، تحلیل RSI/MACD واقعی، هشدارهای زمان‌بندی‌شده، endpointهای امن و رابط اولیهٔ Mini App پیاده‌سازی شده‌اند. CI شامل بررسی syntax، تست واحد و build/typecheck فرانت‌اند موفق شده است. هنوز روی محیط واقعی tgcloud اجرا یا Deploy نشده است.
 
 ## تصمیم runtime
 
@@ -18,11 +18,18 @@ nabzcoin-js/
 ├── tgcloud.jsonc
 ├── docs/
 ├── tests/
+├── web/                 # React + TypeScript + Vite Mini App
 └── tgcloud/
     ├── schema.js
     ├── handlers/
     │   ├── message.js
     │   └── callback_query.js
+    ├── endpoints/
+    │   ├── getDashboard.js
+    │   ├── getCoin.js
+    │   ├── setBookmark.js
+    │   ├── createAlert.js
+    │   └── updateSettings.js
     ├── lib/
     │   ├── coingecko.js
     │   ├── format.js
@@ -39,18 +46,20 @@ nabzcoin-js/
 - دستورات `/start`, `/help`, `/signals`, `/market`, `/coin`, `/alert`, `/myalerts`, `/settings`, `/bookmarks`.
 - منوی پاسخ و callbackهای بازار، صفحه‌بندی سیگنال، انتخاب رمزارز، نشان‌گذاری، ثبت هشدار سریع، حذف هشدار و تنظیمات.
 - جداول کاربران، تنظیمات، نشان‌شده‌ها و هشدارها؛ بدون Foreign Key، مطابق محدودیت tgcloud.
-- CoinGecko با cache کوتاه و fallback دادهٔ stale محدود.
+- CoinGecko با cache کوتاه، fallback دادهٔ stale محدود و مدیریت پاسخ 429.
 - RSI با روش Wilder و MACD با EMAهای 12/26 و خط سیگنال 9، از OHLC واقعی ۱۴ روزه.
 - در نبود حداقل دادهٔ کندلی، سیگنال ساخته نمی‌شود.
-- بررسی هشدارها هر پنج دقیقه از طریق schedule؛ اعلان‌های خاموش نادیده گرفته می‌شوند و خطای ارسال باعث فعال‌سازی مجدد هشدار می‌شود.\n- Mini App فارسی RTL با React 18، TypeScript، Vite، Telegram UI و `@tma.js/sdk-react`؛ شامل بازار، تحلیل، نشان‌شده‌ها، هشدارها و تنظیمات.\n- endpointهای `getDashboard`، `getCoin`، `setBookmark`، `createAlert` و `updateSettings`؛ هویت کاربر از `ctx.initData.user` تأییدشدهٔ پلتفرم گرفته می‌شود.
+- بررسی هشدارها هر پنج دقیقه از طریق schedule؛ اعلان‌های خاموش نادیده گرفته می‌شوند و خطای ارسال باعث فعال‌سازی مجدد هشدار می‌شود.
+- Mini App فارسی RTL با React 18، TypeScript، Vite، Telegram UI و `@tma.js/sdk-react`؛ شامل بازار، تحلیل، نشان‌شده‌ها، هشدارها و تنظیمات.
+- endpointهای `getDashboard`, `getCoin`, `setBookmark`, `createAlert`, `updateSettings`؛ هویت کاربر از `ctx.initData.user` تأییدشدهٔ پلتفرم گرفته می‌شود.
 
 ## موارد باقی‌مانده پیش از انتشار
 
-1. اجرای `npm install` و تست‌های محلی و رفع هر خطای احتمالی.
-2. اعتبارسنجی schema و queryها با `npx tgcloud run` و محیط واقعی SDK.
+1. اجرای `npx tgcloud run` برای handlerها و endpointها و اعتبارسنجی schema/queryها با محیط واقعی SDK.
+2. اعمال migration آزمایشی و بررسی repository روی پایگاه‌داده tgcloud.
 3. بازبینی منطق alert worker، محدودیت CoinGecko و رفتار retry در شرایط خطا.
-4. ساخت Mini App فارسی React/TypeScript و endpointهای آن.
-5. تکمیل تست‌های یکپارچه، CI و راهنمای استقرار.
+4. تست موبایل واقعی Mini App در Telegram و بهبود تجربهٔ کاربری.
+5. تکمیل تست‌های یکپارچه، AI با secretهای امن، CI کامل و راهنمای استقرار.
 6. اجرای `tgcloud push` و `tgcloud migrate` فقط پس از تأیید صریح کاربر.
 
 ## توسعه
@@ -60,12 +69,16 @@ nabzcoin-js/
 ```bash
 npm install
 npm test
+npm run dev
+npm run build
 npx tgcloud status
 npx tgcloud diff
 ```
 
-برای اجرای آزمایشی یک handler از `npx tgcloud run` استفاده می‌شود. اجرای `push` و `migrate` روی ربات واقعی تا زمان تأیید کاربر انجام نمی‌شود.
+در مرورگر عادی، برنامه با داده‌های نمونه در حالت پیش‌نمایش نمایش داده می‌شود. در Telegram، endpointهای Serverless دادهٔ واقعی را برمی‌گردانند. خروجی Vite در `dist` ساخته می‌شود و در `tgcloud.jsonc` به‌عنوان static app معرفی شده است.
 
-## Mini App\n\n- اجرای محلی: `npm run dev`\n- بررسی TypeScript و ساخت: `npm run build`\n- در مرورگر عادی، برنامه با داده‌های نمونه در حالت پیش‌نمایش نمایش داده می‌شود. در Telegram، endpointهای Serverless دادهٔ واقعی را برمی‌گردانند.\n- `tgcloud.jsonc` خروجی `dist` را به‌عنوان static app معرفی می‌کند.\n\n## نکتهٔ تحلیلی
+برای اجرای آزمایشی handler یا endpoint از `npx tgcloud run` استفاده می‌شود. اجرای `push` و `migrate` روی ربات واقعی تا زمان تأیید کاربر انجام نمی‌شود.
+
+## نکتهٔ تحلیلی
 
 سیگنال‌ها خروجی الگوریتم تکنیکال‌اند و توصیهٔ سرمایه‌گذاری نیستند. مقدار اطمینان یک امتیاز داخلی مبتنی بر RSI و MACD است، نه احتمال آماری موفقیت معامله.
