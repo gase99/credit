@@ -12,7 +12,7 @@ test('RSI returns 0 for a steadily falling series', () => {
   assert.equal(calculateRsi(closes), 0);
 });
 
-test('RSI requires at least period plus one closes', () => {
+test('RSI returns 50 for a flat series', () => {\n  assert.equal(calculateRsi(Array.from({ length: 20 }, () => 7)), 50);\n});\n\ntest('RSI requires at least period plus one closes', () => {
   assert.equal(calculateRsi([1, 2, 3, 4], 14), null);
 });
 
