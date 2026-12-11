@@ -40,8 +40,9 @@ export function formatPercent(value, persian = false) {
 }
 
 export function ticker(symbol) {
-  const normalized = String(symbol ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return escapeHtml(normalized || 'UNKNOWN') + '/USDT';
+  const raw = String(symbol ?? '').trim().toUpperCase().replace(/[^A-Z0-9/]/g, '');
+  const base = (raw.split('/', 1)[0] || '').replace(/(USDT|USD)$/, '');
+  return escapeHtml(base || 'UNKNOWN') + '/USDT';
 }
 
 export function separator() {
