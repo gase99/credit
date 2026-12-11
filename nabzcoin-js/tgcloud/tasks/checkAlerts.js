@@ -36,9 +36,10 @@ export default async function () {
     if (!(await claimAlert(alert.id))) continue;
 
     const direction = alert.direction === 'above' ? 'به بالاتر از' : 'به پایین‌تر از';
+    const persianDigits = user.digitStyle === 'persian';
     const text = `🔔 <b>هشدار قیمت فعال شد</b>
-<code>${ticker(alert.symbol)}</code> ${direction} <code>${formatPrice(target)}</code> رسید.
-قیمت فعلی: <code>${formatPrice(currentPrice)}</code>
+<code>${ticker(alert.symbol)}</code> ${direction} <code>${formatPrice(target, persianDigits)}</code> رسید.
+قیمت فعلی: <code>${formatPrice(currentPrice, persianDigits)}</code>
 ${separator()}`;
 
     try {
