@@ -81,8 +81,17 @@ export async function getTopCoins(limit = 10, forceRefresh = false) {
   });
   let rows;
   if (forceRefresh) {
-    rows = await loader();
-    await cache.set('market:top100', { savedAt: Date.now(), data: rows }, { ttl: 120 });
+    try {
+      rows = await loader();
+      await cache.set('market:top100', { savedAt: Date.now(), data: rows }, { ttl: 120 });
+    } catch (error) {
+      const previous = await cache.get('market:top100');
+      if (previous && Number.isFinite(previous.savedAt) && Date.now() - previous.savedAt < STALE_MS) {
+        rows = previous.data;
+      } else {
+        throw error;
+      }
+    }
   } else {
     rows = await cached('market:top100', loader);
   }
