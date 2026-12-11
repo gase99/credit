@@ -33,8 +33,8 @@ async function edit(query, text, replyMarkup) {
   });
 }
 
-async function showMarket(query, user) {
-  const coins = await getTopCoins(10);
+async function showMarket(query, user, forceRefresh = false) {
+  const coins = await getTopCoins(10, forceRefresh);
   await edit(query, marketText(coins, user?.digitStyle === 'persian'), marketKeyboard());
 }
 
@@ -84,7 +84,7 @@ export default async function (query) {
       if (destination === 'help') return await edit(query, '<b>راهنمای نبض‌کوین</b>\n/signals · سیگنال‌ها\n/market · بازار\n/coin BTC · تحلیل رمزارز\n/alert BTC 65000 · هشدار قیمت\n/myalerts · مدیریت هشدارها\n/bookmarks · نشان‌شده‌ها\n/settings · تنظیمات\n<code>──────────</code>', homeInlineKeyboard());
     }
 
-    if (data === 'market:refresh') return await showMarket(query, user);
+    if (data === 'market:refresh') return await showMarket(query, user, true);
     if (data === 'coin:pick') return await edit(query, 'رمزارز موردنظر را انتخاب کنید:', pickerKeyboard('coinpick'));
     if (data === 'alert:start') return await edit(query, 'برای کدام رمزارز هشدار ثبت کنیم؟', pickerKeyboard('alertpick'));
 
