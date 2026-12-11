@@ -285,7 +285,7 @@ export default function App() {
                   <div><span>جهت</span><b>{selectedCoin.signal.direction === 'buy' ? 'خرید' : selectedCoin.signal.direction === 'sell' ? 'فروش' : 'خنثی'}</b></div>
                   <div><span>RSI</span><b>{number(selectedCoin.signal.rsi, 2, persian)}</b></div>
                   <div><span>MACD</span><b>{number(selectedCoin.signal.macd, 5, persian)}</b></div>
-                  <div><span>اطمینان</span><b>{number(selectedCoin.signal.confidence, 0, persian)}٪</b></div>
+                  <div><span>اطمینان</span><b className={selectedCoin.signal.confidence >= 85 ? 'featured-signal' : ''}>{number(selectedCoin.signal.confidence, 0, persian)}٪</b></div>
                 </div>
               ) : <p className="muted small-copy">برای این دارایی دادهٔ کافی جهت ساخت سیگنال معتبر وجود ندارد.</p>}
               <form className="alert-form" onSubmit={createPriceAlert}>
@@ -303,7 +303,7 @@ export default function App() {
               {signals.slice(0, 5).map((signal) => (
                 <article className="signal-row" key={signal.symbol}>
                   <div className="signal-side"><span className={signal.direction === 'buy' ? 'signal-dot buy-dot' : 'signal-dot sell-dot'} /><div><b>{signal.symbol}/USDT</b><small>{signal.candleCount} کندل معتبر</small></div></div>
-                  <div className="signal-value"><b>{number(signal.confidence, 0, persian)}٪</b><small>{signal.direction === 'buy' ? 'خرید' : 'فروش'}</small></div>
+                  <div className="signal-value"><b className={signal.confidence >= 85 ? 'featured-signal' : ''}>{number(signal.confidence, 0, persian)}٪</b><small>{signal.direction === 'buy' ? 'خرید' : 'فروش'} {signal.confidence >= 85 && <em className="featured-label">⭐ ویژه</em>}</small></div>
                 </article>
               ))}
             </div>
