@@ -81,8 +81,14 @@ function number(value: number, decimals = 2, persian = false) {
 
 function price(value: number, persian = false) {
   const decimals = value >= 1 ? 2 : value >= 0.1 ? 4 : value >= 0.0001 ? 6 : 8;
-  const formatted = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: decimals }).format(value);
-  return (persian ? formatted.replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]) : formatted) + ' 
+  const formatted = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: decimals,
+  }).format(value);
+  const localized = persian
+    ? formatted.replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
+    : formatted;
+  return '$' + localized;
 }
 
 function change(value: number, persian = false) {
