@@ -1,5 +1,5 @@
 import { db } from 'sdk';
-import { and, desc, eq } from 'sdk/db';
+import { and, asc, desc, eq } from 'sdk/db';
 import { alerts, bookmarks, users } from '../schema.js';
 
 export async function ensureUser(from) {
@@ -114,11 +114,7 @@ export async function deactivateAlert(userId, alertId) {
 }
 
 export async function listActiveAlerts() {
-  return db.select().from(alerts).where(eq(alerts.active, true)).orderBy(ascAlertId()).all();
-}
-
-function ascAlertId() {
-  return alerts.id;
+  return db.select().from(alerts).where(eq(alerts.active, true)).orderBy(asc(alerts.id)).all();
 }
 
 export async function claimAlert(alertId) {
