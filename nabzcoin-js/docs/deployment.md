@@ -1,0 +1,94 @@
+# راهنمای راه‌اندازی NabzCoin روی Telegram Serverless
+
+> این راهنما بر اساس مستندات جاری Telegram Serverless نوشته شده، اما هنوز روی ربات واقعی اجرا نشده است. تا پایان تست آزمایشی، هیچ فرمان انتشار یا migration را اجرا نکنید.
+
+## پیش‌نیازها
+
+- Node.js نسخه 22 یا جدیدتر (برای Vite 7 و ابزارهای توسعه).
+- دسترسی مالک یا مدیر به ربات در @BotFather.
+- فعال‌سازی Telegram Serverless برای همان ربات.
+- CLI Access Token مخصوص Serverless؛ این توکن با Bot Token معمولی تلگرام فرق دارد.
+
+## نصب محلی
+
+از ریشهٔ مخزن وارد پوشهٔ پروژه شوید:
+
+```bash
+cd nabzcoin-js
+npm install
+npm test
+npm run build
+```
+
+برای اجرای پیش‌نمایش رابط:
+
+```bash
+npm run dev
+```
+
+مرورگر عادی رابط را با داده‌های نمونه باز می‌کند. اتصال به داده‌های واقعی فقط داخل Mini App میزبانی‌شده در Telegram Serverless فعال می‌شود.
+
+## اتصال CLI به ربات
+
+1. در @BotFather ربات موردنظر را باز کنید.
+2. وارد بخش **Serverless** شوید و آن را فعال کنید.
+3. از بخش **CLI Access** توکن دسترسی CLI را دریافت کنید.
+4. در ترمینال داخل پوشهٔ `nabzcoin-js` اجرا کنید:
+
+```bash
+npx tgcloud login
+```
+
+5. توکن CLI را در prompt محلی وارد کنید؛ آن را در مخزن، فایل کد یا گفت‌وگوی عمومی قرار ندهید.
+
+## بررسی پیش از انتشار
+
+```bash
+npx tgcloud status
+npx tgcloud diff
+```
+
+ابتدا فقط handler را با payload آزمایشی اجرا کنید:
+
+```bash
+npx tgcloud run handlers/message '{ chat: { id: 1 }, from: { id: 1, first_name: "Test" }, text: "/start" }'
+```
+
+Endpointها برای آزمایش محلی باید context معتبر آزمایشی دریافت کنند؛ نمونهٔ مستندات پلتفرم:
+
+```bash
+npx tgcloud run endpoints/getDashboard '{}' --ctx '{ initData: { user: { id: 1, first_name: "Test" } } }'
+```
+
+توجه: `run` روی محیط واقعی پلتفرم اجرا می‌شود و ممکن است به Bot API و پایگاه‌دادهٔ واقعی متصل باشد. از شناسهٔ آزمایشی و داده‌های غیرحساس استفاده کنید.
+
+## انتشار کنترل‌شده
+
+پس از بررسی کامل `diff`، تأیید کاربر و اطمینان از اینکه CLI به ربات درست متصل است:
+
+```bash
+npm run build
+npx tgcloud push
+```
+
+این فرمان کدهای `tgcloud/`، scheduleها و فایل‌های استاتیک `dist` را منتشر می‌کند. اجرای `push` به‌تنهایی migration پایگاه‌داده را اعمال نمی‌کند.
+
+بعد از بررسی تغییرات schema و فقط با تأیید جداگانه:
+
+```bash
+npx tgcloud migrate
+```
+
+Migrationها مرحله‌ای و تعاملی‌اند؛ پیش از تأیید، نام جدول‌ها و تغییرات پیشنهادی را بخوانید.
+
+## اتصال Mini App به BotFather
+
+پس از push موفق، CLI نشانی دقیق برنامه را چاپ می‌کند. همان نشانی `https://app<app_id>.tgcloud.ai/` را در تنظیمات Mini App/Menu Button ربات در BotFather ثبت کنید. شناسهٔ برنامه را حدس نزنید؛ فقط از URL چاپ‌شده توسط CLI استفاده کنید.
+
+## امنیت و نگهداری
+
+- نسخهٔ Python در ریشهٔ مخزن مرجع است و این پروژه نباید آن را تغییر دهد.
+- فایل `.tgcloud/credentials` و کلیدهای سرویس‌ها نباید commit شوند.
+- کلیدهای OpenRouter/Gemini تا زمان مشخص شدن روش رسمی و امن مدیریت secret در Telegram Serverless به runtime اضافه نشده‌اند.
+- قبل از فعال کردن schedule هشدارها، اجرای task و رفتار retry را در محیط آزمایشی بررسی کنید.
+- سیگنال‌ها توصیهٔ سرمایه‌گذاری نیستند و confidence احتمال آماری موفقیت نیست.
