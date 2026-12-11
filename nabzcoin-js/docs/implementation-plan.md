@@ -18,7 +18,7 @@
 ## فاز دو — ربات و بازار
 - [x] پیام‌های فارسی و formatter پایه
 - [x] پیاده‌سازی دستورات /start، /help، /market، /coin
-- [x] CoinGecko client با SDK fetch، cache، fallback محدود دادهٔ stale و پیام اختصاصی 429
+- [x] CoinGecko client با SDK fetch، timeout محدود، cache، fallback محدود دادهٔ stale و پیام اختصاصی 429
 - [x] محاسبه RSI واقعی (Wilder) و MACD واقعی (EMA 12/26 و Signal 9) از OHLC
 - [x] عدم تولید سیگنال در صورت ناکافی بودن داده کندلی
 - [x] پیاده‌سازی /signals، /alert، /myalerts و callbackهای اصلی
