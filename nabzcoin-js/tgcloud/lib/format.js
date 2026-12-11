@@ -34,32 +34,14 @@ export function formatPrice(value, persian = false) {
     minimumFractionDigits: 2,
     maximumFractionDigits: decimals,
   }).format(number);
-  return '
+  return '$' + digits(formatted, persian);
+}
 
 export function formatPercent(value, persian = false) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '—';
   const sign = number >= 0 ? '+' : '';
   return digits(sign + formatNumber(number, 1, false) + '%', persian);
-}
-
-export function ticker(symbol) {
-  const raw = String(symbol ?? '').trim().toUpperCase().replace(/[^A-Z0-9/]/g, '');
-  const base = (raw.split('/', 1)[0] || '').replace(/(USDT|USD)$/, '');
-  return escapeHtml(base || 'UNKNOWN') + '/USDT';
-}
-
-export function separator() {
-  return '<code>──────────</code>';
-}
- + digits(formatted, persian);
-}
-
-export function formatPercent(value, persian = false) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return '—';
-  const sign = number > 0 ? '+' : '';
-  return digits(sign + formatNumber(number, 2, false) + '%', persian);
 }
 
 export function ticker(symbol) {
