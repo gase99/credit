@@ -28,8 +28,31 @@ export function formatNumber(value, decimals = 2, persian = false) {
 export function formatPrice(value, persian = false) {
   const number = Number(value);
   if (!Number.isFinite(number) || number <= 0) return '—';
-  const decimals = number >= 1000 ? 2 : number >= 1 ? 4 : 8;
-  return formatNumber(number, decimals, persian);
+  const magnitude = Math.abs(number);
+  const decimals = magnitude >= 1 ? 2 : magnitude >= 0.1 ? 4 : magnitude >= 0.0001 ? 6 : 8;
+  const formatted = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: decimals,
+  }).format(number);
+  return '
+
+export function formatPercent(value, persian = false) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  const sign = number >= 0 ? '+' : '';
+  return digits(sign + formatNumber(number, 1, false) + '%', persian);
+}
+
+export function ticker(symbol) {
+  const raw = String(symbol ?? '').trim().toUpperCase().replace(/[^A-Z0-9/]/g, '');
+  const base = (raw.split('/', 1)[0] || '').replace(/(USDT|USD)$/, '');
+  return escapeHtml(base || 'UNKNOWN') + '/USDT';
+}
+
+export function separator() {
+  return '<code>──────────</code>';
+}
+ + digits(formatted, persian);
 }
 
 export function formatPercent(value, persian = false) {
