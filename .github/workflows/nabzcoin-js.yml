@@ -33,3 +33,5 @@ jobs:
         run: find tgcloud -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run unit tests
         run: npm test
+      - name: Build Mini App and type-check TypeScript
+        run: npm run build
