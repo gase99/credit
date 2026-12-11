@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/@tgcloud/cli/schema/tgcloud.json",
+  "schedules": {
+    "price-alert-check": {
+      "task": "checkAlerts",
+      "cron": "*/5 * * * *"
+    }
+  }
+}
