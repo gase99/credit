@@ -48,19 +48,20 @@ npx tgcloud status
 npx tgcloud diff
 ```
 
-ابتدا فقط handler را با payload آزمایشی اجرا کنید:
+ابتدا یک شناسهٔ عددی متعلق به حساب آزمایشی خودتان را در ترمینال محلی تنظیم کنید؛ آن را در گفت‌وگو یا مخزن منتشر نکنید:
 
 ```bash
-npx tgcloud run handlers/message '{ chat: { id: 1 }, from: { id: 1, first_name: "Test" }, text: "/start" }'
+export TG_TEST_USER_ID=123456789  # این عدد را با شناسهٔ واقعی حساب آزمایشی خود جایگزین کنید
+npx tgcloud run handlers/message "{ chat: { id: $TG_TEST_USER_ID }, from: { id: $TG_TEST_USER_ID, first_name: 'Test' }, text: '/start' }"
 ```
 
-Endpointها برای آزمایش محلی باید context معتبر آزمایشی دریافت کنند؛ نمونهٔ مستندات پلتفرم:
+این اجرا پیام واقعی `/start` را به همان حساب می‌فرستد. برای endpoint نیز context را با شناسهٔ همان حساب بسازید:
 
 ```bash
-npx tgcloud run endpoints/getDashboard '{}' --ctx '{ initData: { user: { id: 1, first_name: "Test" } } }'
+npx tgcloud run endpoints/getDashboard '{}' --ctx "{ initData: { user: { id: $TG_TEST_USER_ID, first_name: 'Test' } } }"
 ```
 
-توجه: `run` روی محیط واقعی پلتفرم اجرا می‌شود و ممکن است به Bot API و پایگاه‌دادهٔ واقعی متصل باشد. از شناسهٔ آزمایشی و داده‌های غیرحساس استفاده کنید.
+**هشدار:** `tgcloud run` کد محلی را اجرا می‌کند، اما عملیاتش واقعی است؛ از پایگاه‌دادهٔ متصل به ربات و Bot API واقعی استفاده می‌کند. نمونهٔ بالا ردیف کاربر را در دیتابیس ایجاد/به‌روزرسانی می‌کند و handler پیام واقعی می‌فرستد. از حساب آزمایشی خودتان استفاده کنید و این فرمان‌ها را فقط وقتی اجرا کنید که این اثرها را می‌پذیرید.
 
 ## انتشار کنترل‌شده
 
