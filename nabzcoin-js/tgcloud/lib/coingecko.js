@@ -70,7 +70,7 @@ async function cached(key, loader) {
 }
 
 export async function getTopCoins(limit = 10, forceRefresh = false) {
-  const count = Math.max(1, Math.min(Number(limit) || 10, 20));
+  const count = Math.max(1, Math.min(Number(limit) || 10, 100));
   const loader = () => requestJson('/coins/markets', {
     vs_currency: 'usd',
     order: 'market_cap_desc',
@@ -88,7 +88,7 @@ export async function getTopCoins(limit = 10, forceRefresh = false) {
 
 export async function getCoin(input) {
   const symbol = normalizeSymbol(input);
-  const top = await cached('market:top100', () => getTopCoins(100));
+  const top = await getTopCoins(100);
   if (Array.isArray(top)) {
     const found = top.find((coin) => String(coin.symbol).toUpperCase() === symbol);
     if (found) return found;
