@@ -35,6 +35,7 @@ export function calculateRsi(closes, period = 14) {
     averageLoss = (averageLoss * (period - 1) + Math.max(-change, 0)) / period;
   }
 
+  if (averageLoss === 0 && averageGain === 0) return 50;
   if (averageLoss === 0) return 100;
   if (averageGain === 0) return 0;
   const relativeStrength = averageGain / averageLoss;
