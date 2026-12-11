@@ -3,16 +3,30 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "بازنویسی JavaScript ربات نبض‌کوین روی Telegram Serverless",
+  "description": "بازنویسی JavaScript ربات فارسی نبض‌کوین روی Telegram Serverless",
   "scripts": {
+    "dev": "vite --config web/vite.config.ts",
+    "build": "tsc -p web/tsconfig.json && vite build --config web/vite.config.ts",
+    "preview": "vite preview --config web/vite.config.ts",
     "test": "node --test",
     "tgcloud:status": "tgcloud status",
     "tgcloud:diff": "tgcloud diff",
     "tgcloud:run:message": "tgcloud run handlers/message",
-    "deploy": "tgcloud push",
+    "deploy": "npm run build && tgcloud push",
     "migrate": "tgcloud migrate"
   },
+  "dependencies": {
+    "@tma.js/sdk": "3.0.23",
+    "@tma.js/sdk-react": "3.0.23",
+    "@telegram-apps/telegram-ui": "2.1.13",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
   "devDependencies": {
-    "@tgcloud/cli": "^0.3.0"
+    "@tgcloud/cli": "^0.3.0",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12"
   }
 }
