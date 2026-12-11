@@ -28,12 +28,14 @@ export default async function () {
     const reached = alert.direction === 'above' ? currentPrice >= target : currentPrice <= target;
     if (!reached || !(await claimAlert(alert.id))) continue;
 
-    const user = await getUser(alert.userId);\n    if (!user || !user.notificationsEnabled) {\n      await claimAlert(alert.id);\n      continue;\n    }\n\n    const direction = alert.direction === 'above' ? 'به بالاتر از' : 'به پایین‌تر از';
-    const text = '🔔 <b>هشدار قیمت فعال شد</b>\n'
-      + '<code>' + ticker(alert.symbol) + '</code> '
-      + direction + ' <code>' + formatPrice(target) + '</code> رسید.\n'
-      + 'قیمت فعلی: <code>' + formatPrice(currentPrice) + '</code>\n'
-      + separator();
+    const user = await getUser(alert.userId);
+    if (!user || !user.notificationsEnabled) continue;
+
+    const direction = alert.direction === 'above' ? 'به بالاتر از' : 'به پایین‌تر از';
+    const text = `🔔 <b>هشدار قیمت فعال شد</b>
+<code>${ticker(alert.symbol)}</code> ${direction} <code>${formatPrice(target)}</code> رسید.
+قیمت فعلی: <code>${formatPrice(currentPrice)}</code>
+${separator()}`;
 
     try {
       await api.sendMessage({
