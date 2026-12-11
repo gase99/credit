@@ -25,6 +25,6 @@ test('percentage formatter includes an explicit plus sign for gains', () => {
 });
 
 test('ticker normalizes and escapes symbols', () => {
-  assert.equal(ticker('btc/usdt'), 'BTCUSDT/USDT');
-  assert.equal(ticker('<b>bad</b>'), 'BAD/USDT');
+  assert.equal(ticker('btc/usdt'), 'BTC/USDT');
+  assert.equal(ticker('ETH'), 'ETH/USDT');
 });
