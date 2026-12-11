@@ -80,6 +80,7 @@ function number(value: number, decimals = 2, persian = false) {
 }
 
 function price(value: number, persian = false) {
+  if (!Number.isFinite(value) || value <= 0) return '—';
   const decimals = value >= 1 ? 2 : value >= 0.1 ? 4 : value >= 0.0001 ? 6 : 8;
   const formatted = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
