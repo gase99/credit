@@ -1,6 +1,6 @@
 import { api } from 'sdk';
 import { getCoin } from '../lib/coingecko.js';
-import { claimAlert, listActiveAlerts, retryAlert } from '../lib/repository.js';
+import { claimAlert, getUser, listActiveAlerts, retryAlert } from '../lib/repository.js';
 import { formatPrice, separator, ticker } from '../lib/format.js';
 
 export default async function () {
@@ -28,7 +28,7 @@ export default async function () {
     const reached = alert.direction === 'above' ? currentPrice >= target : currentPrice <= target;
     if (!reached || !(await claimAlert(alert.id))) continue;
 
-    const direction = alert.direction === 'above' ? 'به بالاتر از' : 'به پایین‌تر از';
+    const user = await getUser(alert.userId);\n    if (!user || !user.notificationsEnabled) {\n      await claimAlert(alert.id);\n      continue;\n    }\n\n    const direction = alert.direction === 'above' ? 'به بالاتر از' : 'به پایین‌تر از';
     const text = '🔔 <b>هشدار قیمت فعال شد</b>\n'
       + '<code>' + ticker(alert.symbol) + '</code> '
       + direction + ' <code>' + formatPrice(target) + '</code> رسید.\n'
