@@ -92,7 +92,7 @@ function price(value: number, persian = false) {
 }
 
 function change(value: number, persian = false) {
-  const prefix = value > 0 ? '+' : '';
+  const prefix = value >= 0 ? '+' : '';
   return prefix + number(value, 1, persian) + '%';
 }
 
