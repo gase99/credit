@@ -42,7 +42,7 @@
 - [ ] OpenRouter و Gemini fallback با quota guard قابل تنظیم
 - [x] CI برای syntax check، تست واحد، TypeScript و build فرانت‌اند
 - [ ] lint و تست‌های یکپارچهٔ runtime
-- [ ] راهنمای فارسی setup، migrate و deploy بر اساس CLI واقعی
+- [x] تهیهٔ راهنمای فارسی setup، migrate و deploy بر اساس مستندات CLI (هنوز اجرا نشده)
 - [ ] بازبینی امنیت و پذیرش کاربر پیش از Deploy
 
 ## وضعیت فعلی و محدودیت‌ها
