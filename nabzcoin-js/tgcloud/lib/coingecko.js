@@ -79,9 +79,13 @@ export async function getTopCoins(limit = 10, forceRefresh = false) {
     sparkline: false,
     price_change_percentage: '24h',
   });
-  const rows = forceRefresh
-    ? await loader()
-    : await cached('market:top100', loader);
+  let rows;
+  if (forceRefresh) {
+    rows = await loader();
+    await cache.set('market:top100', { savedAt: Date.now(), data: rows }, { ttl: 120 });
+  } else {
+    rows = await cached('market:top100', loader);
+  }
   if (!Array.isArray(rows)) throw new MarketDataError('ساختار داده بازار معتبر نیست.');
   return rows.filter((row) => row && typeof row === 'object').slice(0, count);
 }
