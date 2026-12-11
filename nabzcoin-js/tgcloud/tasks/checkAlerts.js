@@ -26,10 +26,14 @@ export default async function () {
     if (!Number.isFinite(currentPrice) || currentPrice <= 0) continue;
     const target = Number(alert.targetPrice);
     const reached = alert.direction === 'above' ? currentPrice >= target : currentPrice <= target;
-    if (!reached || !(await claimAlert(alert.id))) continue;
+    if (!reached) continue;
 
     const user = await getUser(alert.userId);
-    if (!user || !user.notificationsEnabled) continue;
+    if (!user || !user.notificationsEnabled) {
+      await claimAlert(alert.id);
+      continue;
+    }
+    if (!(await claimAlert(alert.id))) continue;
 
     const direction = alert.direction === 'above' ? 'به بالاتر از' : 'به پایین‌تر از';
     const text = `🔔 <b>هشدار قیمت فعال شد</b>
