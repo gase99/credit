@@ -1,7 +1,7 @@
 import { api } from 'sdk';
 import { getCoin, getTopCoins, normalizeSymbol } from '../lib/coingecko.js';
 import {
-  addBookmark, createAlert, deactivateAlert, ensureUser, getUser,
+  addBookmark, createAlert, deactivateAlert, ensureUser,
   hasBookmark, listAlerts, listBookmarks, removeBookmark,
   setDigitStyle, setNotifications,
 } from '../lib/repository.js';
@@ -97,7 +97,6 @@ export default async function (query) {
       if (saved) await removeBookmark(user.userId, symbol);
       else await addBookmark(user.userId, symbol);
       const next = !saved;
-      await answer(query, next ? 'به نشان‌شده‌ها اضافه شد.' : 'از نشان‌شده‌ها حذف شد.');
       const coin = await getCoin(symbol);
       const signal = await getSignal(symbol).catch(() => null);
       return await edit(query, coinText(coin, signal, user.digitStyle === 'persian'), coinKeyboard(symbol, next));
