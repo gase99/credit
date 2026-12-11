@@ -121,3 +121,18 @@ export async function getCoin(input) {
   }
   return rows[0];
 }
+
+export async function getOhlc(coinId, days = 14) {
+  const id = String(coinId ?? '').trim();
+  if (!/^[a-z0-9-]{1,100}$/i.test(id)) throw new TypeError('شناسه بازار معتبر نیست.');
+  const allowedDays = new Set([7, 14, 30, 90, 180, 365]);
+  const period = allowedDays.has(Number(days)) ? Number(days) : 14;
+  return cached('market:ohlc:' + id + ':' + period, async () => {
+    const rows = await requestJson('/coins/' + encodeURIComponent(id) + '/ohlc', {
+      vs_currency: 'usd',
+      days: period,
+    });
+    if (!Array.isArray(rows)) throw new MarketDataError('داده کندل‌ها معتبر نیست.');
+    return rows;
+  });
+}
