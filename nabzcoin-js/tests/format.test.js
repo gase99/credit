@@ -14,7 +14,9 @@ test('number formatter handles invalid values safely', () => {
   assert.equal(formatNumber(Number.NaN), '—');
 });
 
-test('price formatter rejects zero and negative prices', () => {
+test('price formatter includes USD currency and legacy precision', () => {
+  assert.equal(formatPrice(1234.5), '$1,234.50');
+  assert.equal(formatPrice(0.123456), '$0.1235');
   assert.equal(formatPrice(0), '—');
   assert.equal(formatPrice(-10), '—');
 });
