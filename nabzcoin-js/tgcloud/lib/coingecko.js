@@ -27,11 +27,18 @@ async function requestJson(path, params = {}) {
 
   let response;
   try {
+    const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+      ? AbortSignal.timeout(12_000)
+      : undefined;
     response = await fetch(url.toString(), {
       headers: { accept: 'application/json' },
+      ...(signal ? { signal } : {}),
     });
-  } catch {
-    throw new MarketDataError('ارتباط با سرویس بازار برقرار نشد.');
+  } catch (error) {
+    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    throw new MarketDataError(timedOut
+      ? 'زمان پاسخ سرویس بازار به پایان رسید؛ دوباره تلاش کنید.'
+      : 'ارتباط با سرویس بازار برقرار نشد.');
   }
 
   if (!response.ok) {
