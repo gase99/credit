@@ -3,10 +3,12 @@ import { getKlines } from '../lib/binance.js';
 import { createIndicatorStrategy, runBacktest as simulate } from '../lib/backtest.js';
 import { normalizeInterval, normalizeMarketType, normalizePair } from '../lib/market-data.js';
 import { createBacktestRun, finishBacktestRun, startBacktestRun } from '../lib/trading-repository.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 
 export default async function (input, ctx) {
   const userId = Number(ctx?.initData?.user?.id);
   if (!Number.isSafeInteger(userId) || userId <= 0) throw new EndpointError('اطلاعات کاربر تلگرام معتبر نیست.');
+  await enforceRateLimit('backtest', userId, 2, 300);
 
   let market;
   let symbol;
