@@ -5,7 +5,7 @@ export default async function () {
     "DELETE FROM service_health WHERE checked_at < unixepoch() - 2592000",
   );
   const signals = await db.run(
-    "DELETE FROM signal_history WHERE created_at < unixepoch() - 7776000",
+    "DELETE FROM signal_history WHERE created_at < unixepoch() - 2592000",
   );
   const reports = await db.run(
     "DELETE FROM user_reports WHERE created_at < unixepoch() - 31536000",
