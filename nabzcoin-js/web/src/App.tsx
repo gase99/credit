@@ -4,6 +4,7 @@ import { AppRoot } from '@telegram-apps/telegram-ui';
 import BinancePanel from './BinancePanel';
 import BacktestPanel from './BacktestPanel';
 import SignalHistoryPanel from './SignalHistoryPanel';
+import ReportsPanel from './ReportsPanel';
 import {
   callEndpoint,
   hasServerlessBridge,
@@ -259,6 +260,7 @@ export default function App() {
         <BinancePanel />
         <SignalHistoryPanel />
         <BacktestPanel />
+        <ReportsPanel />
 
         <section className="section-block">
           <div className="section-heading">
