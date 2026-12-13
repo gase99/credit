@@ -277,10 +277,6 @@ export async function getHistoricalKlines({
     pages += 1;
     if (page.length < 1000) break;
   }
-  if (pages >= 20 && cursor <= end && rows.length >= maximum) {
-    throw new BinanceMarketError('بازه تاریخی از سقف داده قابل دریافت بیشتر است.');
-  }
-
   const candles = normalizeKlines(rows, Date.now())
     .filter((candle) => candle.closeTime <= end)
     .slice(-maximum);
