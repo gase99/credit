@@ -383,11 +383,13 @@ export async function listRecentServiceHealth(limit = 50) {
 }
 
 
-export async function listAllOpenPaperTrades(limit = 1000) {
+export async function listAllOpenPaperTrades(afterTradeId = 0, limit = 100) {
+  const cursor = Number(afterTradeId);
+  if (!Number.isSafeInteger(cursor) || cursor < 0) throw new TypeError('نشانگر معاملات معتبر نیست.');
   return db.select().from(paperTrades)
-    .where(eq(paperTrades.status, 'open'))
-    .orderBy(desc(paperTrades.openedAt), desc(paperTrades.id))
-    .limit(Math.max(1, Math.min(Number(limit) || 1000, 2000)))
+    .where(and(eq(paperTrades.status, 'open'), gt(paperTrades.id, cursor)))
+    .orderBy(asc(paperTrades.id))
+    .limit(Math.max(1, Math.min(Number(limit) || 100, 200)))
     .all();
 }
 
