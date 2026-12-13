@@ -1,6 +1,8 @@
 import { db } from 'sdk';
 import { and, desc, eq } from 'sdk/db';
-import { backtestRuns, paperTrades, signalHistory, userReports } from '../schema.js';
+import { backtestRuns, paperTrades, signalHistory, userReports, users } from '../schema.js';
+
+const MAX_OPEN_PAPER_TRADES_PER_USER = 10;
 
 function userIdOf(value) {
   const id = Number(value);
@@ -108,6 +110,7 @@ export async function openPaperTrade({
   const stop = optionalPositive(signal.stopLoss, 'حد ضرر سیگنال');
   const target1 = optionalPositive(signal.takeProfit1, 'حد سود اول سیگنال');
   const target2 = optionalPositive(signal.takeProfit2, 'حد سود دوم سیگنال');
+  if (entry * size > 1_000_000_000_000) throw new RangeError('ارزش اسمی معامله آزمایشی بیش از حد مجاز است.');
   const fee = entry * size * feeRate;
   if (direction === 'long') {
     if (stop !== null && stop >= entry) throw new TypeError('حد ضرر خرید باید پایین‌تر از ورود باشد.');
@@ -123,10 +126,14 @@ export async function openPaperTrade({
     `INSERT INTO paper_trades (
       user_id, signal_id, market, symbol, side, entry_price, quantity,
       stop_loss, take_profit_1, take_profit_2, fees_paid
-    ) VALUES (
+    )
+    SELECT
       :user_id, :signal_id, :market, :symbol, :side, :entry_price, :quantity,
       :stop_loss, :take_profit_1, :take_profit_2, :fees_paid
-    )`,
+    WHERE (
+      SELECT COUNT(*) FROM paper_trades
+      WHERE user_id = :user_id AND status = 'open'
+    ) < :max_open`,
     {
       ':user_id': owner,
       ':signal_id': signalKey,
@@ -139,8 +146,12 @@ export async function openPaperTrade({
       ':take_profit_1': target1,
       ':take_profit_2': target2,
       ':fees_paid': fee,
+      ':max_open': MAX_OPEN_PAPER_TRADES_PER_USER,
     },
   );
+  if (result.rowsAffected !== 1) {
+    throw new RangeError('حداکثر ۱۰ معامله آزمایشی باز می‌توانید داشته باشید.');
+  }
   return db.select().from(paperTrades).where(eq(paperTrades.id, Number(result.lastInsertRowid))).get();
 }
 
