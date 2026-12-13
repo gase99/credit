@@ -72,7 +72,7 @@ export async function sendPerformanceReportForUser(user, { period, startTime, en
     'Spot: <b>' + formatNumber(metrics.byMarket.spot, 2, persian) + '</b> · Futures: <b>' + formatNumber(metrics.byMarket.futures, 2, persian) + '</b>',
     '<code>────────────────</code>',
     '<i>این گزارش فقط معاملات آزمایشی را پوشش می‌دهد و نشان‌دهنده سود واقعی نیست.</i>',
-  ].join('\\n');
+  ].join('\n');
   await api.sendMessage({
     chat_id: user.userId,
     text: body,
