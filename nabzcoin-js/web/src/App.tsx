@@ -293,7 +293,7 @@ export default function App() {
                   <div><span>جهت</span><b>{selectedCoin.signal.direction === 'buy' ? 'خرید' : selectedCoin.signal.direction === 'sell' ? 'فروش' : 'خنثی'}</b></div>
                   <div><span>RSI</span><b>{number(selectedCoin.signal.rsi, 2, persian)}</b></div>
                   <div><span>MACD</span><b>{number(selectedCoin.signal.macd, 5, persian)}</b></div>
-                  <div><span>اطمینان</span><b className={selectedCoin.signal.confidence >= 85 ? 'featured-signal' : ''}>{number(selectedCoin.signal.confidence, 0, persian)}٪</b></div>
+                  <div><span>امتیاز تکنیکال</span><b className={selectedCoin.signal.confidence >= 85 ? 'featured-signal' : ''}>{number(selectedCoin.signal.confidence, 0, persian)}٪</b></div>
                 </div>
               ) : <p className="muted small-copy">برای این دارایی دادهٔ کافی جهت ساخت سیگنال معتبر وجود ندارد.</p>}
               <form className="alert-form" onSubmit={createPriceAlert}>
