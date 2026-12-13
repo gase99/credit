@@ -1,4 +1,4 @@
-import { sendPerformanceReport } from '../lib/reporting.js';
+import { tasks } from 'sdk';
 
 export default async function () {
   const now = new Date();
@@ -7,5 +7,12 @@ export default async function () {
   const daysSinceMonday = (weekday + 6) % 7;
   const end = today - (daysSinceMonday * 86_400_000);
   const start = end - (7 * 86_400_000);
-  return sendPerformanceReport({ period: 'weekly', startTime: start, endTime: end });
+  await tasks.enqueue('sendPerformanceReportBatch', {
+    period: 'weekly',
+    startTime: start,
+    endTime: end,
+    cursor: 0,
+    attempt: 0,
+  });
+  return { enqueued: true, period: 'weekly' };
 }
