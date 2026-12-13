@@ -1,11 +1,13 @@
 import { EndpointError } from 'sdk';
 import { normalizeSymbol } from '../lib/coingecko.js';
 import { getTicker24h } from '../lib/binance.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 import { createAlert, ensureUser } from '../lib/repository.js';
 
 export default async function (input, ctx) {
   const telegramUser = ctx?.initData?.user;
   if (!telegramUser?.id) throw new EndpointError('اطلاعات کاربر تلگرام معتبر نیست.');
+  await enforceRateLimit('alert_create', telegramUser.id, 10);
 
   let symbol;
   const targetPrice = Number(input?.targetPrice);
