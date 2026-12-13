@@ -24,6 +24,7 @@ export default async function (input, ctx) {
       exitPrice: ticker.lastPrice,
       exitFeeRate: PAPER_FEE_RATE[trade.market],
     });
+    if (!closed) throw new EndpointError('این معامله قبلاً بسته شده یا دیگر باز نیست.');
     return { trade: closed, simulatedOnly: true, marketPrice: ticker.lastPrice };
   } catch (error) {
     if (error instanceof EndpointError) throw error;
