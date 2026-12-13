@@ -27,6 +27,16 @@ nabzcoin-js/
     ├── endpoints/
     │   ├── getDashboard.js
     │   ├── getCoin.js
+    │   ├── getBinanceMarket.js
+    │   ├── getBinanceSignal.js
+    │   ├── getSignalHistory.js
+    │   ├── createPaperTrade.js
+    │   ├── getPaperTrades.js
+    │   ├── closePaperTrade.js
+    │   ├── runBacktest.js
+    │   ├── getBacktestRuns.js
+    │   ├── getReports.js
+    │   ├── getServiceHealth.js
     │   ├── setBookmark.js
     │   ├── createAlert.js
     │   └── updateSettings.js
@@ -40,11 +50,17 @@ nabzcoin-js/
     │   ├── binance-signals.js
     │   ├── backtest.js
     │   ├── trading-repository.js
+    │   ├── reporting.js
+    │   ├── rate-limit.js
     │   ├── repository.js
     │   ├── signals.js
     │   └── ui.js
     └── tasks/
-        └── checkAlerts.js
+        ├── checkAlerts.js
+        ├── checkPaperTrades.js
+        ├── checkServices.js
+        ├── sendDailyReport.js
+        └── sendWeeklyReport.js
 ```
 
 ## پیاده‌سازی فعلی
@@ -53,7 +69,7 @@ nabzcoin-js/
 - منوی پاسخ و callbackهای بازار، صفحه‌بندی سیگنال، انتخاب رمزارز، نشان‌گذاری، ثبت هشدار سریع، حذف هشدار و تنظیمات.
 - جداول کاربران، تنظیمات، نشان‌شده‌ها و هشدارها؛ بدون Foreign Key، مطابق محدودیت tgcloud.
 - Binance public market data برای Spot و USDⓈ-M Futures، فهرست بازارهای فعال، ticker 24h و کندل‌های OHLCV.
-- هفت بازهٔ زمانی 1m، 5m، 15m، 1h، 4h، 1d و 1w؛ واچ‌لیست پیش‌فرض ۲۲ جفت‌ارز USDT و قابل تنظیم.
+- هفت بازهٔ زمانی 1m، 5m، 15m، 1h، 4h، 1d و 1w؛ واچ‌لیست پیش‌فرض ۲۲ جفت‌ارز USDT و قابل تغییر در پیکربندی.
 - اعتبارسنجی کندل، حذف کندل باز، حذف تکراری‌ها، کش، timeout، مدیریت 429/418 و برچسب‌گذاری دادهٔ stale.
 - شاخص‌های RSI، MACD، EMA، SMA، Bollinger Bands، ATR، ADX، OBV و نسبت حجم.
 - موتور امتیازدهی چندبازه‌ای: Spot فقط BUY/NO_ACTION و Futures شامل LONG/SHORT/NO_ACTION؛ حد ضرر و حد سود بر پایه ATR.
@@ -61,7 +77,8 @@ nabzcoin-js/
 - معاملات آزمایشی از روی سیگنال ذخیره‌شده، با کارمزد فرضی؛ هیچ سفارش واقعی یا کلید معاملاتی استفاده نمی‌شود.
 - بک‌تست تک‌بازه‌ای نسخه اول با اجرای ورود در کندل بعدی، جلوگیری از look-ahead، کارمزد، لغزش و اولویت محافظه‌کارانه حد ضرر در برخورد هم‌زمان.
 - CoinGecko فعلاً برای مسیرهای قدیمی ربات باقی مانده و در فاز ادغام نهایی حذف یا محدود خواهد شد.
-- بررسی هشدارها هر پنج دقیقه از طریق schedule؛ اعلان‌های خاموش نادیده گرفته می‌شوند و خطای ارسال باعث فعال‌سازی مجدد هشدار می‌شود.
+- بررسی هشدارها و سلامت Binance هر پنج دقیقه؛ پایش معاملات آزمایشی هر دقیقه؛ گزارش روزانه و هفتگی عملکرد کاغذی.
+- محدودیت درخواست اتمیک به‌ازای هر کاربر برای endpointهای بازار، تاریخچه، بک‌تست و معاملات آزمایشی.
 - Mini App فارسی RTL با React 18، TypeScript و Vite؛ شامل پنل Binance Spot/Futures، انتخاب تایم‌فریم، امتیاز هفت‌بازه‌ای، نمودار خطی، معاملات آزمایشی و فرم بک‌تست، علاوه بر امکانات قبلی.
 - endpointهای `getDashboard`, `getCoin`, `setBookmark`, `createAlert`, `updateSettings`؛ هویت کاربر از `ctx.initData.user` تأییدشدهٔ پلتفرم گرفته می‌شود.
 
@@ -99,4 +116,4 @@ npx tgcloud diff
 
 ## نکتهٔ تحلیلی
 
-سیگنال‌ها خروجی الگوریتم تکنیکال‌اند و توصیهٔ سرمایه‌گذاری نیستند. مقدار اطمینان یک امتیاز داخلی مبتنی بر RSI و MACD است، نه احتمال آماری موفقیت معامله.
+سیگنال‌ها خروجی الگوریتم تکنیکال‌اند و توصیهٔ سرمایه‌گذاری نیستند. امتیاز ترکیبی یک معیار heuristic توضیح‌پذیر از چند اندیکاتور و هفت تایم‌فریم است، نه احتمال آماری موفقیت معامله. بک‌تست فعلی تک‌بازه‌ای است و تا تکمیل نسخه چندبازه‌ای نباید به‌عنوان اثبات عملکرد موتور زنده تعبیر شود.
