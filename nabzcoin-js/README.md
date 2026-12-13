@@ -34,6 +34,7 @@ nabzcoin-js/
     │   ├── getPaperTrades.js
     │   ├── closePaperTrade.js
     │   ├── runBacktest.js
+    │   ├── runMultiTimeframeBacktest.js
     │   ├── getBacktestRuns.js
     │   ├── getReports.js
     │   ├── getServiceHealth.js
