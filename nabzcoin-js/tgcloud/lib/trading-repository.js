@@ -85,8 +85,7 @@ export async function listSignalHistory({ market, symbol, limit = 30 } = {}) {
 }
 
 export async function openPaperTrade({
-  userId, signalId, market, symbol, side, entryPrice, quantity,
-  stopLoss = null, takeProfit1 = null, takeProfit2 = null, entryFee = 0,
+  userId, signalId, market, symbol, side, quantity, entryFee = 0,
 }) {
   const owner = userIdOf(userId);
   const type = marketOf(market);
@@ -94,13 +93,21 @@ export async function openPaperTrade({
   const direction = String(side ?? '').toLowerCase();
   if (!['long', 'short'].includes(direction)) throw new TypeError('جهت معامله معتبر نیست.');
   if (type === 'spot' && direction !== 'long') throw new TypeError('در معاملات Spot فقط موقعیت خرید مجاز است.');
-  const entry = positive(entryPrice, 'قیمت ورود');
   const size = positive(quantity, 'حجم معامله');
-  const stop = optionalPositive(stopLoss, 'حد ضرر');
-  const target1 = optionalPositive(takeProfit1, 'حد سود اول');
-  const target2 = optionalPositive(takeProfit2, 'حد سود دوم');
   const fee = Number(entryFee);
   if (!Number.isFinite(fee) || fee < 0) throw new TypeError('کارمزد ورود معتبر نیست.');
+
+  const signalKey = Number(signalId);
+  if (!Number.isSafeInteger(signalKey) || signalKey <= 0) throw new TypeError('شناسه سیگنال معتبر نیست.');
+  const signal = await db.select().from(signalHistory).where(eq(signalHistory.id, signalKey)).get();
+  const validActions = direction === 'long' ? ['BUY', 'LONG'] : ['SHORT'];
+  if (!signal || signal.market !== type || signal.symbol !== pair || !validActions.includes(signal.action)) {
+    throw new TypeError('سیگنال معتبر و سازگار برای شروع معامله آزمایشی پیدا نشد.');
+  }
+  const entry = positive(signal.entry, 'قیمت ورود سیگنال');
+  const stop = optionalPositive(signal.stopLoss, 'حد ضرر سیگنال');
+  const target1 = optionalPositive(signal.takeProfit1, 'حد سود اول سیگنال');
+  const target2 = optionalPositive(signal.takeProfit2, 'حد سود دوم سیگنال');
   if (direction === 'long') {
     if (stop !== null && stop >= entry) throw new TypeError('حد ضرر خرید باید پایین‌تر از ورود باشد.');
     if (target1 !== null && target1 <= entry) throw new TypeError('حد سود خرید باید بالاتر از ورود باشد.');
@@ -109,14 +116,6 @@ export async function openPaperTrade({
     if (stop !== null && stop <= entry) throw new TypeError('حد ضرر فروش باید بالاتر از ورود باشد.');
     if (target1 !== null && target1 >= entry) throw new TypeError('حد سود فروش باید پایین‌تر از ورود باشد.');
     if (target2 !== null && target1 !== null && target2 >= target1) throw new TypeError('حد سود دوم باید از حد سود اول پایین‌تر باشد.');
-  }
-
-  const signalKey = Number(signalId);
-  if (!Number.isSafeInteger(signalKey) || signalKey <= 0) throw new TypeError('شناسه سیگنال معتبر نیست.');
-  const signal = await db.select().from(signalHistory).where(eq(signalHistory.id, signalKey)).get();
-  const validActions = direction === 'long' ? ['BUY', 'LONG'] : ['SHORT'];
-  if (!signal || signal.market !== type || signal.symbol !== pair || !validActions.includes(signal.action)) {
-    throw new TypeError('سیگنال معتبر و سازگار برای شروع معامله آزمایشی پیدا نشد.');
   }
 
   const result = await db.run(
