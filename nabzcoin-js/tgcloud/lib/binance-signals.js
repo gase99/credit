@@ -66,7 +66,7 @@ export async function getBinanceSignal({ market = 'spot', symbol } = {}) {
   }
 
   let signalId = null;
-  if (signal.timeframeScores) {
+  if (signal.timeframeScores && marketContext && marketContext.stale !== true) {
     const candleIdentity = snapshots.map((snapshot) => {
       const latest = snapshot.candles[snapshot.candles.length - 1];
       return snapshot.interval + '-' + (latest?.openTime ?? 'missing');
