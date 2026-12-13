@@ -1,6 +1,7 @@
 import { getKlines, getWatchlist } from './binance.js';
 import { SUPPORTED_INTERVALS, normalizeMarketType, normalizePair } from './market-data.js';
 import { analyzeTimeframe, buildMultiTimeframeSignal } from './signal-engine.js';
+import { saveSignalHistory } from './trading-repository.js';
 
 export async function getBinanceSignal({ market = 'spot', symbol } = {}) {
   const type = normalizeMarketType(market);
@@ -34,7 +35,17 @@ export async function getBinanceSignal({ market = 'spot', symbol } = {}) {
   }
 
   const signal = buildMultiTimeframeSignal({ market: type, symbol: pair, analyses });
-  return { ...signal, timeframeDetails };
+  let signalId = null;
+  if (signal.timeframeScores) {
+    const candleIdentity = snapshots.map((snapshot) => {
+      const latest = snapshot.candles[snapshot.candles.length - 1];
+      return snapshot.interval + '-' + (latest?.openTime ?? 'missing');
+    }).join('_');
+    const sourceKey = [type, pair, signal.engineVersion, candleIdentity].join(':');
+    const stored = await saveSignalHistory({ ...signal, timeframeDetails }, sourceKey);
+    signalId = stored?.id ?? null;
+  }
+  return { ...signal, timeframeDetails, signalId };
 }
 
 async function mapLimit(items, concurrency, mapper) {
