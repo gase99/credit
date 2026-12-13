@@ -1,10 +1,11 @@
-import { analyzeTimeframe } from './signal-engine.js';
-import { normalizeMarketType } from './market-data.js';
+import { analyzeTimeframe, buildMultiTimeframeSignal } from './signal-engine.js';
+import { normalizeMarketType, normalizePair, SUPPORTED_INTERVALS } from './market-data.js';
 
 function validateCandles(input) {
   if (!Array.isArray(input) || input.length < 61) throw new TypeError('برای بک‌تست حداقل ۶۱ کندل لازم است.');
   const candles = input.map((item) => ({
     openTime: Number(item.openTime),
+    closeTime: item.closeTime === undefined || item.closeTime === null ? null : Number(item.closeTime),
     open: Number(item.open),
     high: Number(item.high),
     low: Number(item.low),
@@ -14,6 +15,7 @@ function validateCandles(input) {
   for (let index = 0; index < candles.length; index += 1) {
     const candle = candles[index];
     if (![candle.openTime, candle.open, candle.high, candle.low, candle.close, candle.volume].every(Number.isFinite)
+      || (candle.closeTime !== null && (!Number.isFinite(candle.closeTime) || candle.closeTime <= candle.openTime))
       || candle.open <= 0 || candle.high <= 0 || candle.low <= 0 || candle.close <= 0 || candle.volume < 0
       || candle.high < Math.max(candle.open, candle.close, candle.low)
       || candle.low > Math.min(candle.open, candle.close, candle.high)) {
@@ -75,6 +77,46 @@ export function createIndicatorStrategy({ market = 'spot', threshold = 35 } = {}
       entry,
       stopLoss: entry - (direction * risk),
       takeProfit1: entry + (direction * risk * 1.5),
+    };
+  };
+}
+
+export function createMultiTimeframeStrategy({ market = 'spot', symbol, candlesByInterval } = {}) {
+  const type = normalizeMarketType(market);
+  const pair = normalizePair(symbol);
+  if (!candlesByInterval || typeof candlesByInterval !== 'object') {
+    throw new TypeError('داده هفت تایم‌فریم برای بک‌تست موجود نیست.');
+  }
+  for (const interval of SUPPORTED_INTERVALS) {
+    if (!Array.isArray(candlesByInterval[interval]) || candlesByInterval[interval].length < 60) {
+      throw new TypeError('تاریخچه کافی برای تایم‌فریم ' + interval + ' وجود ندارد.');
+    }
+  }
+
+  return function strategy(history) {
+    const lastClosedExecutionCandle = history[history.length - 1];
+    if (!lastClosedExecutionCandle || !Number.isFinite(lastClosedExecutionCandle.closeTime)) {
+      return { action: 'NO_ACTION' };
+    }
+    const asOf = lastClosedExecutionCandle.closeTime + 1;
+    const analyses = {};
+    for (const interval of SUPPORTED_INTERVALS) {
+      const closed = candlesByInterval[interval]
+        .filter((candle) => Number(candle.closeTime) < asOf)
+        .slice(-250);
+      const analysis = analyzeTimeframe(closed);
+      if (!analysis) continue;
+      analyses[interval] = { ...analysis, stale: false, closedCandles: true };
+    }
+
+    const signal = buildMultiTimeframeSignal({ market: type, symbol: pair, analyses });
+    if (!signal.tradable) return { action: 'NO_ACTION', score: signal.score };
+    return {
+      action: signal.action,
+      score: signal.score,
+      entry: signal.entry,
+      stopLoss: signal.stopLoss,
+      takeProfit1: signal.takeProfit1,
     };
   };
 }
