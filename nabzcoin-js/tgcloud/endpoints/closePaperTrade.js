@@ -1,5 +1,5 @@
 import { EndpointError } from 'sdk';
-import { getTicker24h } from '../lib/binance.js';
+import { getFuturesPremium, getTicker24h } from '../lib/binance.js';
 import { closePaperTrade, getPaperTrade } from '../lib/trading-repository.js';
 import { enforceRateLimit } from '../lib/rate-limit.js';
 
@@ -15,19 +15,28 @@ export default async function (input, ctx) {
   try {
     const trade = await getPaperTrade(userId, tradeId);
     if (!trade || trade.status !== 'open') throw new EndpointError('معامله باز متعلق به شما پیدا نشد.');
-    const snapshot = await getTicker24h(trade.market, trade.symbol);
-    const ticker = snapshot.tickers[0];
-    if (!ticker || !Number.isFinite(ticker.lastPrice) || ticker.lastPrice <= 0) {
+    let marketPrice;
+    if (trade.market === 'futures') {
+      const premium = await getFuturesPremium(trade.symbol);
+      if (premium.stale) throw new EndpointError('قیمت Mark قدیمی است؛ بستن معامله را کمی بعد تکرار کنید.');
+      marketPrice = premium.markPrice;
+    } else {
+      const snapshot = await getTicker24h('spot', trade.symbol);
+      const ticker = snapshot.tickers[0];
+      if (snapshot.stale) throw new EndpointError('قیمت Spot قدیمی است؛ بستن معامله را کمی بعد تکرار کنید.');
+      marketPrice = Number(ticker?.lastPrice);
+    }
+    if (!Number.isFinite(marketPrice) || marketPrice <= 0) {
       throw new EndpointError('قیمت فعلی برای بستن معامله در دسترس نیست.');
     }
     const closed = await closePaperTrade({
       userId,
       tradeId,
-      exitPrice: ticker.lastPrice,
+      exitPrice: marketPrice,
       exitFeeRate: PAPER_FEE_RATE[trade.market],
     });
     if (!closed) throw new EndpointError('این معامله قبلاً بسته شده یا دیگر باز نیست.');
-    return { trade: closed, simulatedOnly: true, marketPrice: ticker.lastPrice };
+    return { trade: closed, simulatedOnly: true, marketPrice };
   } catch (error) {
     if (error instanceof EndpointError) throw error;
     console.error('Close paper trade failed:', error?.message || error);
