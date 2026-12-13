@@ -89,6 +89,7 @@ export default async function (input, ctx) {
         feeRate,
         slippageRate,
         positionFraction,
+        minimumHistory: 1,
       });
     } catch (simulationError) {
       await finishBacktestRun({
