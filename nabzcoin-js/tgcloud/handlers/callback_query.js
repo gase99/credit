@@ -111,6 +111,7 @@ export default async function (query) {
     }
 
     if (/^alertpick:[A-Z0-9]{2,15}$/.test(data)) {
+      await enforceRateLimit('binance_market', user.userId, 20);
       const symbol = data.split(':')[1];
       const snapshot = await getTicker24h('spot', symbol + 'USDT');
       const current = Number(snapshot.tickers[0]?.lastPrice);
@@ -119,6 +120,7 @@ export default async function (query) {
     }
 
     if (/^alertquick:[A-Z0-9]{2,15}:(above|below):(2|5)$/.test(data)) {
+      await enforceRateLimit('alert_create', user.userId, 10);
       const [, symbol, direction, rawPercent] = data.split(':');
       const snapshot = await getTicker24h('spot', symbol + 'USDT');
       const current = Number(snapshot.tickers[0]?.lastPrice);
