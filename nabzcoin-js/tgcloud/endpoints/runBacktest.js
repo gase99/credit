@@ -43,7 +43,8 @@ export default async function (input, ctx) {
       endTime: last.closeTime,
       initialCapital,
     });
-    await startBacktestRun({ runId: run.id, userId });
+    const started = await startBacktestRun({ runId: run.id, userId });
+    if (!started) throw new EndpointError('شروع اجرای بک‌تست ممکن نشد؛ دوباره تلاش کنید.');
 
     const result = simulate({
       candles: snapshot.candles,
