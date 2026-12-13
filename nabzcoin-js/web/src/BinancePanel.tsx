@@ -47,6 +47,7 @@ type Signal = {
   takeProfit2?: number | null;
   timeframeScores?: Record<Interval, number>;
   timeframeDetails?: Record<string, { rsi: number; score: number; candleCount: number }>;
+  marketContext?: { markPrice?: number; indexPrice?: number; fundingRate?: number; lastPrice?: number; stale?: boolean };
 };
 
 const INTERVALS: Interval[] = ['1m', '5m', '15m', '1h', '4h', '1d', '1w'];
@@ -216,6 +217,9 @@ export default function BinancePanel() {
               <div key={item}><span>{item}</span><b>{signal.timeframeScores?.[item] ?? '—'}</b></div>
             ))}
           </div>
+          {signal.market === 'futures' && signal.marketContext?.fundingRate !== undefined && (
+            <p className="binance-funding-line">Mark Price: {money(signal.marketContext.markPrice)} · نرخ Funding: {(signal.marketContext.fundingRate * 100).toFixed(4)}٪</p>
+          )}
           {signal.tradable ? (
             <div className="binance-risk-grid">
               <div><span>ورود</span><b>{money(signal.entry)}</b></div>
