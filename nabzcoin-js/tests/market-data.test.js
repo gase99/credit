@@ -32,8 +32,10 @@ test('all seven configured timeframes are accepted and unknown ones rejected', (
 test('market type and USDT pair validation are strict', () => {
   assert.equal(normalizeMarketType('FUTURES'), 'futures');
   assert.equal(normalizePair(' btcusdt '), 'BTCUSDT');
+  assert.equal(normalizePair('BTC/USDT'), 'BTCUSDT');
   assert.throws(() => normalizeMarketType('margin'), TypeError);
   assert.throws(() => normalizePair('BTC/USD'), TypeError);
+  assert.throws(() => normalizePair('BTCUSDTUSDT'), TypeError);
 });
 
 test('watchlist removes duplicates but requires BTC and ETH and bounded size', () => {
