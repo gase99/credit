@@ -98,13 +98,14 @@ export default async function (message) {
 
     if (command === '/coin') {
       if (!parts[1]) return await send(chatId, 'رمزارز موردنظر را انتخاب کنید:', pickerKeyboard('coinpick'));
-      const symbol = normalizeSymbol(parts[1]);
-      const [coin, signal] = await Promise.all([
-        getCoin(symbol),
-        getSignal(symbol).catch(() => null),
+      await enforceRateLimit('binance_signal', user.userId, 4);
+      const symbol = normalizeSymbol(parts[1]).replace(/USDT$/, '');
+      const [signal, bookmarks] = await Promise.all([
+        getBinanceSignal({ market: 'spot', symbol: symbol + 'USDT' }),
+        listBookmarks(user.userId),
       ]);
-      const saved = (await listBookmarks(user.userId)).some((row) => row.symbol === symbol);
-      return await send(chatId, coinText(coin, signal, user.digitStyle === 'persian'), coinKeyboard(symbol, saved));
+      const saved = bookmarks.some((row) => row.symbol === symbol);
+      return await send(chatId, binanceSignalText(signal, user.digitStyle === 'persian'), coinKeyboard(symbol, saved));
     }
 
     if (command === '/alert') {
