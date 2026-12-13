@@ -8,6 +8,7 @@ import {
   setDigitStyle, setNotifications,
 } from '../lib/repository.js';
 import { listSignalHistory } from '../lib/trading-repository.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 import {
   alertConfirmationText, alertListKeyboard, alertListText, binanceMarketText,
   binanceSignalText, coinKeyboard, homeInlineKeyboard, marketKeyboard,
@@ -36,6 +37,7 @@ async function edit(query, text, replyMarkup) {
 }
 
 async function showMarket(query, user, market = 'spot') {
+  await enforceRateLimit('binance_market', user.userId, 20);
   const snapshot = await getMarketOverview(market);
   const keyboard = market === 'futures'
     ? { inline_keyboard: [
@@ -47,11 +49,13 @@ async function showMarket(query, user, market = 'spot') {
 }
 
 async function showSignals(query, user) {
+  await enforceRateLimit('signal_history', user.userId, 30);
   const rows = await listSignalHistory({ limit: 10 });
   await edit(query, signalHistoryText(rows, user?.digitStyle === 'persian'), homeInlineKeyboard());
 }
 
 async function showCoin(query, user, rawSymbol) {
+  await enforceRateLimit('binance_signal', user.userId, 4);
   const base = normalizeSymbol(rawSymbol).replace(/USDT$/, '');
   const pair = base + 'USDT';
   const [signal, saved] = await Promise.all([
@@ -97,6 +101,7 @@ export default async function (query) {
     if (/^coinpick:[A-Z0-9]{2,15}$/.test(data)) return await showCoin(query, user, data.split(':')[1]);
 
     if (/^bookmark:[A-Z0-9]{2,15}$/.test(data)) {
+      await enforceRateLimit('binance_signal', user.userId, 4);
       const symbol = data.split(':')[1];
       const saved = await hasBookmark(user.userId, symbol);
       if (saved) await removeBookmark(user.userId, symbol);
