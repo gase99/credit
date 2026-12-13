@@ -24,3 +24,31 @@ jobs:
         run: ruff check .
       - name: اجرای آزمون‌ها
         run: pytest
+
+  nabzcoin-js:
+    if: hashFiles('nabzcoin-js/package.json') != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nabzcoin-js
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+      - name: نصب Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nabzcoin-js/package-lock.json
+      - name: نصب وابستگی‌های JavaScript
+        run: npm install --ignore-scripts
+      - name: بررسی تنظیمات و CLI
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('tgcloud.jsonc', 'utf8'))"
+          npx tgcloud --help
+      - name: بررسی syntax ماژول‌های Telegram Serverless
+        run: find tgcloud -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: تست‌های واحد
+        run: npm test
+      - name: ساخت Mini App و بررسی TypeScript
+        run: npm run build
