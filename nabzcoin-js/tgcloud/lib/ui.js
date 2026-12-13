@@ -109,7 +109,7 @@ export function welcomeText() {
 }
 
 export function helpText() {
-  return '<b>راهنمای نبض‌کوین</b>\n/start شروع ربات\n/signals سیگنال‌های تکنیکال\n/market نمای بازار\n/coin BTC تحلیل رمزارز\n/alert BTC 65000 ثبت هشدار قیمت\n/myalerts مدیریت هشدارها\n/bookmarks نشان‌شده‌ها\n/settings تنظیمات\n\nشاخص‌ها بر پایه کندل‌های بازار محاسبه می‌شوند؛ در نبود داده کافی، سیگنال قطعی نمایش داده نمی‌شود.\n' + separator();
+  return '<b>راهنمای نبض‌کوین</b>\n/start شروع ربات\n/market بازار Spot بایننس\n/futures بازار قراردادهای آتی\n/signal BTC تحلیل چندبازه‌ای رمزارز\n/signals تاریخچه سیگنال‌های محاسبه‌شده\n/coin BTC اطلاعات رمزارز\n/alert BTC 65000 ثبت هشدار قیمت\n/myalerts مدیریت هشدارها\n/bookmarks نشان‌شده‌ها\n/settings تنظیمات\n\nسیگنال‌ها فقط با هفت تایم‌فریم معتبر و کندل‌های بسته‌شده صادر می‌شوند؛ امتیاز تکنیکال احتمال موفقیت نیست.\n' + separator();
 }
 
 export function marketText(coins, persian = false) {
@@ -173,4 +173,61 @@ export function alertListText(rows, persian = false) {
 
 export function alertConfirmationText(symbol, price, persian = false) {
   return '🔔 هشدار قیمت برای <code>' + ticker(symbol) + '</code> روی <code>' + formatPrice(price, persian) + '</code> ثبت شد.\n' + separator();
+}
+
+
+export function binanceMarketText(snapshot, persian = false) {
+  const marketLabel = snapshot.market === 'futures' ? 'Binance USDⓈ-M Futures' : 'Binance Spot';
+  const lines = ['<b>نمای بازار · ' + marketLabel + '</b>'];
+  for (const item of (snapshot.symbols || []).slice(0, 22)) {
+    const change = Number(item.priceChangePercent || 0);
+    const trend = change > 0 ? '🟢' : change < 0 ? '🔴' : '⚪';
+    lines.push('• <code>' + ticker(item.symbol.replace(/USDT$/, '')) + '</code> · <code>' + formatPrice(item.lastPrice, persian) + '</code> · ' + trend + ' <code>' + formatPercent(change, persian) + '</code>');
+  }
+  if (snapshot.unavailable?.length) {
+    lines.push('دارایی‌های موقتاً غیرفعال: <code>' + snapshot.unavailable.map((item) => ticker(item.replace(/USDT$/, ''))).join('، ') + '</code>');
+  }
+  if (snapshot.stale) lines.push('⚠️ دادهٔ بازار از کش قدیمی است.');
+  lines.push(separator());
+  return lines.join('\n');
+}
+
+export function binanceSignalText(signal, persian = false) {
+  const action = signal.action === 'BUY' ? '🟢 خرید Spot'
+    : signal.action === 'LONG' ? '🟢 لانگ Futures'
+      : signal.action === 'SHORT' ? '🔴 شورت Futures'
+        : '⚪ عدم اقدام';
+  const lines = [
+    '<b>' + action + ' · <code>' + ticker(signal.symbol.replace(/USDT$/, '')) + '</code></b>',
+    'امتیاز تکنیکال: <code>' + formatNumber(signal.score, 0, persian) + '</code>',
+  ];
+  if (signal.tradable) {
+    lines.push('ورود: <code>' + formatPrice(signal.entry, persian) + '</code>');
+    lines.push('حد ضرر: <code>' + formatPrice(signal.stopLoss, persian) + '</code>');
+    lines.push('هدف اول: <code>' + formatPrice(signal.takeProfit1, persian) + '</code> · هدف دوم: <code>' + formatPrice(signal.takeProfit2, persian) + '</code>');
+  } else {
+    lines.push('معامله‌ای پیشنهاد نمی‌شود: داده ناکافی، قدیمی یا هم‌راستایی ضعیف تایم‌فریم‌ها.');
+  }
+  const oneHour = signal.timeframeDetails?.['1h'];
+  if (oneHour) {
+    lines.push('RSI 1h: <code>' + formatNumber(oneHour.rsi, 2, persian) + '</code> · MACD histogram: <code>' + formatNumber(oneHour.macd?.histogram, 6, persian) + '</code>');
+  }
+  if (signal.market === 'futures' && Number.isFinite(signal.marketContext?.fundingRate)) {
+    lines.push('Mark Price: <code>' + formatPrice(signal.marketContext.markPrice, persian) + '</code> · Funding: <code>' + formatNumber(signal.marketContext.fundingRate * 100, 4, persian) + '٪</code>');
+  }
+  lines.push('امتیاز الگوریتمی است، نه احتمال آماری موفقیت.');
+  lines.push(separator());
+  return lines.join('\n');
+}
+
+export function signalHistoryText(rows, persian = false) {
+  if (!rows.length) return 'هنوز سیگنالی در تاریخچه ذخیره نشده است. ابتدا با دستور <code>/signal BTC</code> یک تحلیل انجام دهید.\n' + separator();
+  const lines = ['<b>آخرین سیگنال‌های محاسبه‌شده</b>'];
+  for (const row of rows.slice(0, 10)) {
+    const action = row.action === 'BUY' ? 'خرید' : row.action === 'LONG' ? 'لانگ' : row.action === 'SHORT' ? 'شورت' : 'عدم اقدام';
+    const market = row.market === 'spot' ? 'Spot' : 'Futures';
+    lines.push('• <code>' + ticker(row.symbol.replace(/USDT$/, '')) + '</code> · ' + market + ' · ' + action + ' · امتیاز <code>' + formatNumber(row.score, 0, persian) + '</code>');
+  }
+  lines.push(separator());
+  return lines.join('\n');
 }
