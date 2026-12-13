@@ -92,3 +92,15 @@ export function intervalCacheTtl(interval) {
   const values = { '1m': 8, '5m': 15, '15m': 30, '1h': 60, '4h': 120, '1d': 300, '1w': 900 };
   return values[normalizeInterval(interval)];
 }
+
+
+export function normalizeAssetSymbol(value) {
+  const symbol = String(value ?? '').trim().toUpperCase()
+    .replace(/\s+/g, '')
+    .replace(/\/(?:USDT|USD)$/, '')
+    .replace(/(?:USDT|USD)$/, '');
+  if (!/^[A-Z0-9]{2,15}$/.test(symbol)) {
+    throw new TypeError('نماد دارایی معتبر نیست.');
+  }
+  return symbol;
+}
