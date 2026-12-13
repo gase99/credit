@@ -25,7 +25,7 @@ export function mainKeyboard() {
   return {
     keyboard: [
       [{ text: LABELS.signals }, { text: LABELS.market }],
-      [{ text: '📉 بازار Futures', callback_data: 'nav:futures' }, { text: LABELS.alerts }, { text: LABELS.settings }],
+      [{ text: '📉 بازار Futures' }, { text: LABELS.alerts }, { text: LABELS.settings }],
       [{ text: LABELS.bookmarks }, { text: LABELS.help }],
     ],
     resize_keyboard: true,
