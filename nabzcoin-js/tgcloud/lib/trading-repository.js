@@ -288,3 +288,20 @@ export async function saveUserReport({ userId, period, periodStart, periodEnd, p
     eq(userReports.periodStart, new Date(Math.floor(start / 1000) * 1000)),
   )).get();
 }
+
+
+export async function getSignalHistoryById(signalId) {
+  const id = Number(signalId);
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  return db.select().from(signalHistory).where(eq(signalHistory.id, id)).get();
+}
+
+export async function getPaperTrade(userId, tradeId) {
+  const owner = userIdOf(userId);
+  const id = Number(tradeId);
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  return db.select().from(paperTrades).where(and(
+    eq(paperTrades.id, id),
+    eq(paperTrades.userId, owner),
+  )).get();
+}
