@@ -261,24 +261,7 @@ export default function App() {
         <BacktestPanel />
         <ReportsPanel />
 
-        <section className="section-block">
-          <div className="section-heading">
-            <div><p className="eyebrow">LIVE MARKET</p><h2>نمای بازار</h2></div>
-            <span className="section-count">{dashboard?.coins.length ?? 0} دارایی</span>
-          </div>
-          <div className="market-grid">
-            {(dashboard?.coins ?? []).slice(0, 10).map((coin, index) => (
-              <button className="market-card" key={coin.id} onClick={() => { setSymbolInput(coin.symbol); }}>
-                <div className="coin-heading">
-                  <span className="coin-index">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="coin-symbol">{coin.symbol}</span>
-                </div>
-                <strong>{price(coin.price, persian)}</strong>
-                <span className={coin.change24h >= 0 ? 'positive' : 'negative'}>{change(coin.change24h, persian)}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        
 
         <section className="section-block">
           <div className="section-heading">
@@ -312,19 +295,7 @@ export default function App() {
           )}
         </section>
 
-        <section className="section-block">
-          <div className="section-heading"><div><p className="eyebrow">TECHNICAL SETUPS</p><h2>سیگنال‌های تکنیکال</h2></div><span className="section-count">{signals.length} مورد</span></div>
-          {signals.length ? (
-            <div className="stack-list">
-              {signals.slice(0, 5).map((signal) => (
-                <article className="signal-row" key={signal.symbol}>
-                  <div className="signal-side"><span className={signal.direction === 'buy' ? 'signal-dot buy-dot' : 'signal-dot sell-dot'} /><div><b>{signal.symbol}/USDT</b><small>{signal.candleCount} کندل معتبر</small></div></div>
-                  <div className="signal-value"><b className={signal.confidence >= 85 ? 'featured-signal' : ''}>{number(signal.confidence, 0, persian)}٪</b><small>{signal.direction === 'buy' ? 'خرید' : 'فروش'} {signal.confidence >= 85 && <em className="featured-label">⭐ ویژه</em>}</small></div>
-                </article>
-              ))}
-            </div>
-          ) : <div className="empty-state">در حال حاضر سیگنال تکنیکال معتبری موجود نیست.</div>}
-        </section>
+        
 
         <section className="section-block two-column">
           <article className="sub-panel">
