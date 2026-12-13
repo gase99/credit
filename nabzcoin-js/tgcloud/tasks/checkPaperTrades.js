@@ -13,7 +13,7 @@ function format(value) {
 
 export default async function (input = {}, ctx = {}) {
   const cursor = Number(input.cursor) || 0;
-  const trades = await listAllOpenPaperTrades(cursor, 100);
+  const trades = await listAllOpenPaperTrades(cursor, 25);
   if (!trades.length) return { checked: 0, closed: 0 };
   const taskName = ctx?.task?.name || 'checkPaperTrades';
 
@@ -88,8 +88,8 @@ export default async function (input = {}, ctx = {}) {
     }
   }
 
-  if (trades.length === 100) {
+  if (trades.length === 25) {
     await tasks.enqueue(taskName, { cursor: trades[trades.length - 1].id });
   }
-  return { checked: trades.length, closed: closedCount, nextBatch: trades.length === 100 };
+  return { checked: trades.length, closed: closedCount, nextBatch: trades.length === 25 };
 }
