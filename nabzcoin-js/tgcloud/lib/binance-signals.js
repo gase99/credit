@@ -67,11 +67,9 @@ export async function getBinanceSignal({ market = 'spot', symbol } = {}) {
 
   let signalId = null;
   if (signal.timeframeScores && marketContext && marketContext.stale !== true) {
-    const candleIdentity = snapshots.map((snapshot) => {
-      const latest = snapshot.candles[snapshot.candles.length - 1];
-      return snapshot.interval + '-' + (latest?.openTime ?? 'missing');
-    }).join('_');
-    const sourceKey = [type, pair, signal.engineVersion, candleIdentity].join(':');
+    const hourly = snapshots.find((snapshot) => snapshot.interval === '1h');
+    const latestHourlyOpen = hourly?.candles?.[hourly.candles.length - 1]?.openTime;
+    const sourceKey = [type, pair, signal.engineVersion, latestHourlyOpen ?? 'missing'].join(':');
     const stored = await saveSignalHistory({ ...signal, timeframeDetails: { ...timeframeDetails, marketContext } }, sourceKey);
     signalId = stored?.id ?? null;
   }
