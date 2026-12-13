@@ -12,6 +12,30 @@
     "price-alert-check": {
       "task": "checkAlerts",
       "cron": "*/5 * * * *"
+    },
+    "service-health-check": {
+      "task": "checkServices",
+      "cron": "*/5 * * * *"
+    },
+    "paper-trade-monitor": {
+      "task": "enqueuePaperTradeMonitor",
+      "cron": "* * * * *"
+    },
+    "watchlist-signal-scan": {
+      "task": "enqueueWatchlistScan",
+      "cron": "*/15 * * * *"
+    },
+    "daily-performance-report": {
+      "task": "sendDailyReport",
+      "cron": "0 8 * * *"
+    },
+    "weekly-performance-report": {
+      "task": "sendWeeklyReport",
+      "cron": "0 8 * * 1"
+    },
+    "data-retention-cleanup": {
+      "task": "cleanupData",
+      "cron": "0 3 * * *"
     }
   }
 }

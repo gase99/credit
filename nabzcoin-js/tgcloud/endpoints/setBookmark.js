@@ -1,14 +1,16 @@
 import { EndpointError } from 'sdk';
-import { normalizeSymbol } from '../lib/coingecko.js';
+import { normalizeAssetSymbol } from '../lib/market-data.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 import { addBookmark, ensureUser, hasBookmark, removeBookmark } from '../lib/repository.js';
 
 export default async function (input, ctx) {
   const telegramUser = ctx?.initData?.user;
   if (!telegramUser?.id) throw new EndpointError('اطلاعات کاربر تلگرام معتبر نیست.');
+  await enforceRateLimit('bookmark', telegramUser.id, 30);
 
   let symbol;
   try {
-    symbol = normalizeSymbol(input?.symbol);
+    symbol = normalizeAssetSymbol(input?.symbol);
   } catch {
     throw new EndpointError('نماد رمزارز معتبر نیست.');
   }

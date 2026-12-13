@@ -118,3 +118,459 @@ button:disabled { opacity: .55; cursor: wait; }
 
 .featured-signal { color: #e6bd70 !important; }
 .featured-label { color: #e6bd70 !important; font-style: normal; }
+
+
+/* Binance multi-market analysis */
+.binance-panel {
+  border: 1px solid var(--line, rgba(148, 163, 184, .18));
+  border-radius: 22px;
+  padding: 18px;
+  background: linear-gradient(145deg, rgba(202, 138, 4, .08), rgba(15, 23, 42, .02));
+}
+.binance-market-switch {
+  display: flex;
+  gap: 8px;
+  padding: 5px;
+  margin: 14px 0;
+  border-radius: 14px;
+  background: rgba(148, 163, 184, .10);
+}
+.binance-market-switch button {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+.binance-market-switch button.selected {
+  color: #111827;
+  background: #eab308;
+  box-shadow: 0 3px 12px rgba(202, 138, 4, .18);
+}
+.binance-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, .7fr) auto;
+  align-items: end;
+  gap: 9px;
+  margin: 16px 0;
+}
+.binance-controls label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted, #94a3b8);
+  font-size: 11px;
+}
+.binance-controls input,
+.binance-controls select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .2));
+  border-radius: 11px;
+  color: inherit;
+  background: var(--surface, rgba(15, 23, 42, .4));
+  font: inherit;
+}
+.binance-controls > button {
+  height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  color: #111827;
+  background: #eab308;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.binance-controls > button:disabled { opacity: .55; }
+.binance-preview-note,
+.binance-stale,
+.binance-no-trade {
+  margin: 10px 0;
+  color: var(--muted, #94a3b8);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.binance-subheading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 10px;
+  font-size: 13px;
+}
+.binance-subheading span {
+  color: var(--muted, #94a3b8);
+  font-size: 11px;
+}
+.binance-ticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.binance-ticker {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .16));
+  border-radius: 12px;
+  color: inherit;
+  background: var(--surface, rgba(15, 23, 42, .28));
+  text-align: right;
+}
+.binance-ticker b { font-size: 11px; }
+.binance-ticker strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; }
+.binance-ticker small { font-size: 10px; }
+.binance-signal-card,
+.binance-chart-card {
+  margin-top: 16px;
+  padding: 15px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .2));
+  border-radius: 16px;
+  background: var(--surface, rgba(15, 23, 42, .3));
+}
+.binance-signal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.binance-signal-head h3 { margin: 5px 0 0; font-size: 13px; }
+.binance-action {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.binance-action.positive-action { color: #15803d; background: rgba(34, 197, 94, .12); }
+.binance-action.negative-action { color: #dc2626; background: rgba(239, 68, 68, .12); }
+.binance-action.neutral { color: #a1a1aa; background: rgba(148, 163, 184, .12); }
+.binance-score-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 17px 0 12px;
+  color: var(--muted, #94a3b8);
+  font-size: 12px;
+}
+.binance-score-line strong { color: #eab308; font-size: 24px; font-variant-numeric: tabular-nums; }
+.binance-timeframe-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.binance-timeframe-grid div {
+  display: grid;
+  gap: 5px;
+  padding: 8px 3px;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, .09);
+  text-align: center;
+}
+.binance-timeframe-grid span { color: var(--muted, #94a3b8); font-size: 9px; }
+.binance-timeframe-grid b { font-size: 12px; font-variant-numeric: tabular-nums; }
+.binance-risk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 15px;
+}
+.binance-risk-grid div {
+  display: grid;
+  gap: 6px;
+  padding: 9px 6px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, .08);
+}
+.binance-risk-grid span { color: var(--muted, #94a3b8); font-size: 10px; }
+.binance-risk-grid b { font-size: 11px; overflow-wrap: anywhere; }
+.binance-disclaimer {
+  margin: 13px 0 0;
+  color: var(--muted, #94a3b8);
+  font-size: 10px;
+  line-height: 1.8;
+}
+.binance-sparkline {
+  display: block;
+  width: 100%;
+  height: 110px;
+  margin: 12px 0;
+  color: #eab308;
+}
+.binance-chart-empty { padding: 22px; color: var(--muted, #94a3b8); text-align: center; }
+.binance-chart-stats { display: flex; justify-content: space-between; font-size: 12px; }
+.binance-chart-stats span { color: var(--muted, #94a3b8); }
+@media (max-width: 560px) {
+  .binance-panel { padding: 13px; }
+  .binance-controls { grid-template-columns: 1fr 1fr; }
+  .binance-controls > button { grid-column: 1 / -1; width: 100%; }
+  .binance-ticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .binance-timeframe-grid { gap: 3px; }
+  .binance-timeframe-grid div { padding: 7px 1px; }
+  .binance-timeframe-grid span { font-size: 8px; }
+  .binance-timeframe-grid b { font-size: 10px; }
+  .binance-risk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+.paper-trading-panel {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line, rgba(148, 163, 184, .18));
+}
+.paper-trading-heading,
+.paper-trade-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.paper-trading-heading { font-size: 12px; }
+.paper-trading-heading span { color: #a1a1aa; font-size: 10px; }
+.paper-open-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 9px;
+  margin-top: 12px;
+}
+.paper-open-form label { display: grid; gap: 6px; color: var(--muted, #94a3b8); font-size: 10px; }
+.paper-open-form input {
+  height: 39px;
+  padding: 0 10px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .2));
+  border-radius: 10px;
+  color: inherit;
+  background: var(--surface, rgba(15, 23, 42, .3));
+}
+.paper-open-form button,
+.paper-trade-row button {
+  min-height: 39px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  color: #111827;
+  background: #eab308;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+.paper-trade-list { display: grid; gap: 8px; margin-top: 12px; }
+.paper-trade-row {
+  padding: 10px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .16));
+  border-radius: 11px;
+}
+.paper-trade-row > div { display: grid; gap: 4px; min-width: 0; }
+.paper-trade-row b { font-size: 11px; }
+.paper-trade-row small { color: var(--muted, #94a3b8); font-size: 9px; }
+.paper-trade-price { text-align: left; }
+.paper-trade-row button { min-height: 32px; color: #fff; background: #b91c1c; }
+.paper-trading-empty,
+.paper-trading-note,
+.paper-trading-disclaimer,
+.paper-error,
+.paper-success { font-size: 10px; line-height: 1.8; }
+.paper-trading-empty,
+.paper-trading-note,
+.paper-trading-disclaimer { color: var(--muted, #94a3b8); }
+.paper-error { color: #dc2626; }
+.paper-success { color: #15803d; }
+
+
+.backtest-panel {
+  padding: 16px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .18));
+  border-radius: 20px;
+  background: rgba(148, 163, 184, .035);
+}
+.backtest-form { display: grid; gap: 10px; margin: 14px 0; }
+.backtest-field-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+}
+.backtest-field-row label { display: grid; gap: 6px; min-width: 0; color: var(--muted, #94a3b8); font-size: 10px; }
+.backtest-field-row input,
+.backtest-field-row select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 9px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .2));
+  border-radius: 10px;
+  color: inherit;
+  background: var(--surface, rgba(15, 23, 42, .3));
+  font: inherit;
+}
+.backtest-field-row button {
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  color: #111827;
+  background: #eab308;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+.backtest-result {
+  margin-top: 15px;
+  padding: 14px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .18));
+  border-radius: 14px;
+  background: var(--surface, rgba(15, 23, 42, .28));
+}
+.backtest-result-heading { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+.backtest-result-heading span { color: var(--muted, #94a3b8); }
+.backtest-primary-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 13px 0;
+}
+.backtest-primary-metrics div,
+.backtest-metric-grid div {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, .08);
+}
+.backtest-primary-metrics span,
+.backtest-metric-grid span { color: var(--muted, #94a3b8); font-size: 10px; }
+.backtest-primary-metrics b { font-size: 17px; }
+.backtest-metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.backtest-metric-grid b { font-size: 12px; overflow-wrap: anywhere; }
+.backtest-disclaimer { margin: 12px 0 0; color: var(--muted, #94a3b8); font-size: 10px; line-height: 1.8; }
+.backtest-history { margin-top: 15px; }
+.backtest-history-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line, rgba(148, 163, 184, .12));
+  font-size: 10px;
+}
+.backtest-history-row span { font-weight: 800; }
+.backtest-history-row small { color: var(--muted, #94a3b8); }
+@media (max-width: 560px) {
+  .backtest-panel { padding: 12px; }
+  .backtest-field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .backtest-field-row button { grid-column: 1 / -1; }
+  .backtest-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+.signal-history-panel {
+  padding: 15px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .16));
+  border-radius: 18px;
+}
+.signal-history-list { display: grid; gap: 8px; }
+.signal-history-row {
+  padding: 11px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .13));
+  border-radius: 12px;
+  background: var(--surface, rgba(15, 23, 42, .24));
+}
+.signal-history-title { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.signal-history-title span { font-size: 11px; font-weight: 800; }
+.signal-history-prices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.signal-history-prices span { color: var(--muted, #94a3b8); font-size: 9px; }
+.signal-history-prices b { display: block; margin-top: 3px; color: var(--text, inherit); font-size: 10px; overflow-wrap: anywhere; }
+.signal-history-row > small { color: var(--muted, #94a3b8); font-size: 9px; }
+@media (max-width: 560px) {
+  .signal-history-panel { padding: 12px; }
+  .signal-history-prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+.reports-panel {
+  padding: 15px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .16));
+  border-radius: 18px;
+}
+.service-health-list { display: grid; gap: 7px; }
+.service-health-row {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, .07);
+  font-size: 10px;
+}
+.service-health-row > span:nth-of-type(2) { color: var(--muted, #94a3b8); }
+.service-health-row small { color: var(--muted, #94a3b8); font-variant-numeric: tabular-nums; }
+.health-dot { width: 8px; height: 8px; border-radius: 50%; background: #a1a1aa; }
+.health-dot.ok { background: #16a34a; }
+.health-dot.degraded { background: #d97706; }
+.health-dot.down { background: #dc2626; }
+.saved-report-list { display: grid; gap: 8px; }
+.saved-report-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .13));
+  border-radius: 11px;
+}
+.saved-report-row > div { display: grid; gap: 5px; min-width: 0; }
+.saved-report-row > div:last-child { text-align: left; }
+.saved-report-row b { font-size: 11px; }
+.saved-report-row small { color: var(--muted, #94a3b8); font-size: 9px; }
+@media (max-width: 560px) {
+  .reports-panel { padding: 12px; }
+  .service-health-row { grid-template-columns: 8px 1fr auto; }
+  .service-health-row small { grid-column: 2 / -1; }
+  .saved-report-row { align-items: flex-start; }
+}
+
+.binance-funding-line {
+  margin: 10px 0;
+  color: var(--muted, #94a3b8);
+  font-size: 10px;
+  line-height: 1.8;
+  direction: ltr;
+  text-align: right;
+}
+
+
+.binance-indicator-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0;
+}
+.binance-indicator-grid div {
+  display: grid;
+  gap: 5px;
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, .07);
+  text-align: center;
+}
+.binance-indicator-grid span { color: var(--muted, #94a3b8); font-size: 9px; }
+.binance-indicator-grid b { font-size: 10px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .binance-indicator-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

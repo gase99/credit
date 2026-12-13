@@ -2,7 +2,7 @@
 
 بازنویسی JavaScript ربات فارسی NabzCoin در کنار نسخهٔ Python موجود. کد Python در ریشهٔ مخزن مرجع است و این پروژه فقط در پوشهٔ `nabzcoin-js/` توسعه می‌یابد.
 
-> **وضعیت فعلی:** دستورات اصلی، callbackها، ذخیره‌سازی، دریافت بازار، تحلیل RSI/MACD واقعی، هشدارهای زمان‌بندی‌شده، endpointهای امن و رابط اولیهٔ Mini App پیاده‌سازی شده‌اند. CI شامل بررسی syntax، تست واحد و build/typecheck فرانت‌اند موفق شده است. هنوز روی محیط واقعی tgcloud اجرا یا Deploy نشده است.
+> **وضعیت فعلی:** پایهٔ داده Binance Spot و USDⓈ-M Futures، هفت تایم‌فریم، تحلیل چندشاخصی، موتور امتیازدهی چندبازه‌ای، تاریخچه سیگنال، معاملات آزمایشی، بک‌تست تک‌بازه‌ای و رابط Mini App در حال توسعه‌اند. این قابلیت‌ها هنوز در runtime واقعی Telegram Serverless اجرا نشده‌اند و هیچ Deploy تولیدی انجام نشده است.
 
 ## تصمیم runtime
 
@@ -27,40 +27,75 @@ nabzcoin-js/
     ├── endpoints/
     │   ├── getDashboard.js
     │   ├── getCoin.js
+    │   ├── getBinanceMarket.js
+    │   ├── getBinanceSignal.js
+    │   ├── getSignalHistory.js
+    │   ├── createPaperTrade.js
+    │   ├── getPaperTrades.js
+    │   ├── closePaperTrade.js
+    │   ├── runBacktest.js
+    │   ├── runMultiTimeframeBacktest.js
+    │   ├── getBacktestRuns.js
+    │   ├── getReports.js
+    │   ├── getServiceHealth.js
     │   ├── setBookmark.js
     │   ├── createAlert.js
     │   └── updateSettings.js
     ├── lib/
-    │   ├── coingecko.js
-    │   ├── format.js
+    │   ├── binance.js
+    │   ├── market-data.js
     │   ├── indicators.js
+    │   ├── advanced-indicators.js
+    │   ├── signal-engine.js
+    │   ├── binance-signals.js
+    │   ├── backtest.js
+    │   ├── trading-repository.js
+    │   ├── reporting.js
+    │   ├── rate-limit.js
     │   ├── repository.js
-    │   ├── signals.js
     │   └── ui.js
     └── tasks/
-        └── checkAlerts.js
+        ├── checkAlerts.js
+        ├── checkPaperTrades.js
+        ├── checkServices.js
+        ├── cleanupData.js
+        ├── enqueuePaperTradeMonitor.js
+        ├── enqueueWatchlistScan.js
+        ├── scanWatchlistSignals.js
+        ├── sendDailyReport.js
+        ├── sendWeeklyReport.js
+        └── sendPerformanceReportBatch.js
 ```
 
 ## پیاده‌سازی فعلی
 
-- دستورات `/start`, `/help`, `/signals`, `/market`, `/coin`, `/alert`, `/myalerts`, `/settings`, `/bookmarks`.
-- منوی پاسخ و callbackهای بازار، صفحه‌بندی سیگنال، انتخاب رمزارز، نشان‌گذاری، ثبت هشدار سریع، حذف هشدار و تنظیمات.
+- دستورات `/start`, `/help`, `/signals`, `/market`, `/futures`, `/signal`, `/coin`, `/alert`, `/myalerts`, `/settings`, `/bookmarks`.
+- منوی پاسخ و callbackهای بازار Spot/Futures، تاریخچه سیگنال، انتخاب رمزارز، نشان‌گذاری، ثبت هشدار سریع، حذف هشدار و تنظیمات.
 - جداول کاربران، تنظیمات، نشان‌شده‌ها و هشدارها؛ بدون Foreign Key، مطابق محدودیت tgcloud.
-- CoinGecko با timeout دوازده‌ثانیه‌ای، cache کوتاه، fallback دادهٔ stale محدود و مدیریت پاسخ 429.
-- RSI با روش Wilder و MACD با EMAهای 12/26 و خط سیگنال 9، از OHLC واقعی ۱۴ روزه.
-- در نبود حداقل دادهٔ کندلی، سیگنال ساخته نمی‌شود.
-- بررسی هشدارها هر پنج دقیقه از طریق schedule؛ اعلان‌های خاموش نادیده گرفته می‌شوند و خطای ارسال باعث فعال‌سازی مجدد هشدار می‌شود.
-- Mini App فارسی RTL با React 18، TypeScript، Vite، Telegram UI و `@tma.js/sdk-react`؛ شامل بازار، تحلیل، نشان‌شده‌ها، هشدارها و تنظیمات.
+- Binance public market data برای Spot و USDⓈ-M Futures، فهرست بازارهای فعال، ticker 24h و کندل‌های OHLCV.
+- هفت بازهٔ زمانی 1m، 5m، 15m، 1h، 4h، 1d و 1w؛ واچ‌لیست پیش‌فرض ۲۲ جفت‌ارز USDT و قابل تغییر در پیکربندی.
+- اعتبارسنجی کندل، حذف کندل باز، حذف تکراری‌ها، کش، timeout، مدیریت 429/418 و برچسب‌گذاری دادهٔ stale.
+- شاخص‌های RSI، MACD، EMA، SMA، Bollinger Bands، ATR، ADX، OBV و نسبت حجم.
+- موتور امتیازدهی چندبازه‌ای: Spot فقط BUY/NO_ACTION و Futures شامل LONG/SHORT/NO_ACTION؛ حد ضرر و حد سود بر پایه ATR.
+- ذخیرهٔ تاریخچه سیگنال با نسخه موتور و کلید یکتا برای جلوگیری از ثبت تکراری.
+- معاملات آزمایشی از روی سیگنال ذخیره‌شده، با کارمزد فرضی؛ هیچ سفارش واقعی یا کلید معاملاتی استفاده نمی‌شود.
+- بک‌تست هفت‌بازه‌ای با همان موتور زنده و هم‌ترازسازی زمانی بدون look-ahead؛ علاوه بر حالت تک‌بازه‌ای آزمایشی، ورود در کندل بعدی، کارمزد، لغزش و اولویت محافظه‌کارانه حد ضرر در برخورد هم‌زمان.
+- مسیرهای اصلی بازار، سیگنال، هشدار و داشبورد اکنون از Binance استفاده می‌کنند؛ وابستگی‌های CoinGecko از runtime حذف شده‌اند.
+- بررسی هشدارها و سلامت Binance هر پنج دقیقه؛ پایش معاملات آزمایشی هر دقیقه؛ گزارش روزانه و هفتگی عملکرد کاغذی.
+- محدودیت درخواست اتمیک به‌ازای هر کاربر برای endpointهای بازار، تاریخچه، بک‌تست و معاملات آزمایشی.
+- Mini App فارسی RTL با React 18، TypeScript و Vite؛ شامل پنل Binance Spot/Futures، انتخاب تایم‌فریم، امتیاز هفت‌بازه‌ای، نمودار خطی، معاملات آزمایشی و فرم بک‌تست، علاوه بر امکانات قبلی.
 - endpointهای `getDashboard`, `getCoin`, `setBookmark`, `createAlert`, `updateSettings`؛ هویت کاربر از `ctx.initData.user` تأییدشدهٔ پلتفرم گرفته می‌شود.
 
 ## موارد باقی‌مانده پیش از انتشار
 
-1. اجرای `npx tgcloud run` برای handlerها و endpointها و اعتبارسنجی schema/queryها با محیط واقعی SDK.
-2. اعمال migration آزمایشی و بررسی repository روی پایگاه‌داده tgcloud.
-3. بازبینی منطق alert worker، محدودیت CoinGecko و رفتار retry در شرایط خطا.
-4. تست موبایل واقعی Mini App در Telegram و بهبود تجربهٔ کاربری.
-5. تکمیل تست‌های یکپارچه، AI با secretهای امن، CI کامل و راهنمای استقرار.
-6. اجرای `tgcloud push` و `tgcloud migrate` فقط پس از تأیید صریح کاربر.
+1. تکمیل تست یکپارچه و اعتبارسنجی Binance API در runtime واقعی.
+2. تکمیل بک‌تست هفت‌بازه‌ای مطابق همان موتور سیگنال زنده و paper-trade auto-exit.
+3. تکمیل گزارش روزانه/هفتگی و پایش سلامت سرویس.
+4. تعیین روش رسمی و امن secret injection برای OpenRouter/Gemini؛ تا آن زمان AI فعال نمی‌شود.
+5. تکمیل پوشش runtime و حذف کامل کدهای باقیماندهٔ بلااستفاده.
+6. تست موبایل واقعی Mini App و آزمون‌های امنیتی و بار.
+7. بررسی schema و migration آزمایشی، بدون اعمال روی تولید تا زمان تأیید.
+8. اجرای `tgcloud push` و `tgcloud migrate` فقط پس از تأیید صریح کاربر.
 
 ## راهنمای راه‌اندازی
 
@@ -85,4 +120,4 @@ npx tgcloud diff
 
 ## نکتهٔ تحلیلی
 
-سیگنال‌ها خروجی الگوریتم تکنیکال‌اند و توصیهٔ سرمایه‌گذاری نیستند. مقدار اطمینان یک امتیاز داخلی مبتنی بر RSI و MACD است، نه احتمال آماری موفقیت معامله.
+سیگنال‌ها خروجی الگوریتم تکنیکال‌اند و توصیهٔ سرمایه‌گذاری نیستند. امتیاز ترکیبی یک معیار heuristic توضیح‌پذیر از چند اندیکاتور و هفت تایم‌فریم است، نه احتمال آماری موفقیت معامله. بک‌تست چندبازه‌ای با داده تاریخی و کندل‌های بسته‌شده اجرا می‌شود، اما هنوز walk-forward و out-of-sample validation و هزینه funding/liquidation Futures را مدل نمی‌کند.

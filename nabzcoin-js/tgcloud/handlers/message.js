@@ -1,14 +1,17 @@
 import { api } from 'sdk';
-import { getCoin, getTopCoins, normalizeSymbol } from '../lib/coingecko.js';
+import { normalizeAssetSymbol } from '../lib/market-data.js';
+import { getMarketOverview, getTicker24h } from '../lib/binance.js';
+import { getBinanceSignal } from '../lib/binance-signals.js';
+import { listSignalHistory } from '../lib/trading-repository.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 import {
   createAlert, ensureUser, listAlerts, listBookmarks,
 } from '../lib/repository.js';
-import { getSignal, getTopSignals } from '../lib/signals.js';
 import {
-  alertConfirmationText, alertListKeyboard, alertListText, coinKeyboard,
-  coinText, helpText, homeInlineKeyboard, mainKeyboard, marketKeyboard,
-  marketText, pickerKeyboard, settingsKeyboard, settingsText, signalKeyboard,
-  signalText,
+  alertConfirmationText, alertListKeyboard, alertListText, binanceMarketText,
+  binanceSignalText, coinKeyboard, helpText, homeInlineKeyboard,
+  mainKeyboard, marketKeyboard, pickerKeyboard, settingsKeyboard, settingsText,
+  signalHistoryText,
 } from '../lib/ui.js';
 
 async function send(chatId, text, replyMarkup) {
@@ -47,6 +50,7 @@ export default async function (message) {
       : ({
           '📊 سیگنال‌های فعال': '/signals',
           '💹 بازار': '/market',
+          '📉 بازار Futures': '/futures',
           '🔔 هشدارها': '/myalerts',
           '⚙️ تنظیمات': '/settings',
           'ℹ️ راهنما': '/help',
@@ -61,37 +65,58 @@ export default async function (message) {
     if (command === '/help') return await send(chatId, helpText(), homeInlineKeyboard());
 
     if (command === '/market') {
-      const coins = await getTopCoins(10);
-      return await send(chatId, marketText(coins, user.digitStyle === 'persian'), marketKeyboard());
+      await enforceRateLimit('binance_market', user.userId, 20);
+      const snapshot = await getMarketOverview('spot');
+      return await send(chatId, binanceMarketText(snapshot, user.digitStyle === 'persian'), marketKeyboard());
+    }
+
+    if (command === '/futures') {
+      await enforceRateLimit('binance_market', user.userId, 20);
+      const snapshot = await getMarketOverview('futures');
+      return await send(chatId, binanceMarketText(snapshot, user.digitStyle === 'persian'), {
+        inline_keyboard: [
+          [{ text: 'به‌روزرسانی Futures', callback_data: 'futures:refresh' }],
+          [{ text: 'نمای Spot', callback_data: 'nav:market' }, { text: 'تاریخچه سیگنال‌ها', callback_data: 'nav:signals' }],
+        ],
+      });
     }
 
     if (command === '/signals') {
-      const signals = await getTopSignals(10);
-      if (!signals.length) {
-        return await send(chatId, 'در حال حاضر دادهٔ کندلی کافی برای تولید سیگنال معتبر وجود ندارد.\n<code>──────────</code>', homeInlineKeyboard());
-      }
-      return await send(chatId, '<b>سیگنال‌های فعال · ۱/' + signals.length + '</b>\n\n' + signalText(signals[0], user.digitStyle === 'persian'), signalKeyboard(signals[0].symbol, 0, signals.length));
+      await enforceRateLimit('signal_history', user.userId, 30);
+      const rows = await listSignalHistory({ limit: 10 });
+      return await send(chatId, signalHistoryText(rows, user.digitStyle === 'persian'), homeInlineKeyboard());
+    }
+
+    if (command === '/signal') {
+      await enforceRateLimit('binance_signal', user.userId, 4);
+      if (!parts[1]) return await send(chatId, 'قالب دستور:\n<code>/signal BTC</code> یا <code>/signal ETH futures</code>', homeInlineKeyboard());
+      const rawPair = parts[1].toUpperCase().endsWith('USDT') ? parts[1] : parts[1] + 'USDT';
+      const market = parts[2]?.toLowerCase() === 'futures' ? 'futures' : 'spot';
+      const signal = await getBinanceSignal({ market, symbol: rawPair });
+      return await send(chatId, binanceSignalText(signal, user.digitStyle === 'persian'), homeInlineKeyboard());
     }
 
     if (command === '/coin') {
       if (!parts[1]) return await send(chatId, 'رمزارز موردنظر را انتخاب کنید:', pickerKeyboard('coinpick'));
-      const symbol = normalizeSymbol(parts[1]);
-      const [coin, signal] = await Promise.all([
-        getCoin(symbol),
-        getSignal(symbol).catch(() => null),
+      await enforceRateLimit('binance_signal', user.userId, 4);
+      const symbol = normalizeAssetSymbol(parts[1]).replace(/USDT$/, '');
+      const [signal, bookmarks] = await Promise.all([
+        getBinanceSignal({ market: 'spot', symbol: symbol + 'USDT' }),
+        listBookmarks(user.userId),
       ]);
-      const saved = (await listBookmarks(user.userId)).some((row) => row.symbol === symbol);
-      return await send(chatId, coinText(coin, signal, user.digitStyle === 'persian'), coinKeyboard(symbol, saved));
+      const saved = bookmarks.some((row) => row.symbol === symbol);
+      return await send(chatId, binanceSignalText(signal, user.digitStyle === 'persian'), coinKeyboard(symbol, saved));
     }
 
     if (command === '/alert') {
       if (parts.length === 1) return await send(chatId, 'برای کدام رمزارز هشدار ثبت کنیم؟', pickerKeyboard('alertpick'));
       if (parts.length !== 3) return await send(chatId, 'قالب دستور:\n<code>/alert BTC 65000</code>', homeInlineKeyboard());
-      const symbol = normalizeSymbol(parts[1]);
+      await enforceRateLimit('alert_create', user.userId, 10);
+      const symbol = normalizeAssetSymbol(parts[1]);
       const target = parsePrice(parts[2]);
-      const coin = await getCoin(symbol);
-      const current = Number(coin?.current_price);
-      if (!Number.isFinite(current) || current <= 0) throw new Error('Market price is invalid');
+      const snapshot = await getTicker24h('spot', symbol + 'USDT');
+      const current = Number(snapshot.tickers[0]?.lastPrice);
+      if (snapshot.stale || !Number.isFinite(current) || current <= 0) throw new Error('Binance price is unavailable or stale');
       const direction = target >= current ? 'above' : 'below';
       await createAlert(user.userId, symbol, target, direction);
       return await send(chatId, alertConfirmationText(symbol, target, user.digitStyle === 'persian'), homeInlineKeyboard());
