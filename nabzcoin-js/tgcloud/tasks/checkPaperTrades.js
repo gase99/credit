@@ -1,4 +1,4 @@
-import { api } from 'sdk';
+import { api, tasks } from 'sdk';
 import { getAllFuturesPremiums, getTicker24h } from '../lib/binance.js';
 import { closePaperTrade, listAllOpenPaperTrades } from '../lib/trading-repository.js';
 import { getUser } from '../lib/repository.js';
@@ -11,9 +11,11 @@ function format(value) {
   return new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 }).format(number);
 }
 
-export default async function () {
-  const trades = await listAllOpenPaperTrades(1000);
+export default async function (input = {}, ctx = {}) {
+  const cursor = Number(input.cursor) || 0;
+  const trades = await listAllOpenPaperTrades(cursor, 100);
   if (!trades.length) return { checked: 0, closed: 0 };
+  const taskName = ctx?.task?.name || 'checkPaperTrades';
 
   const snapshots = new Map();
   if (trades.some((trade) => trade.market === 'spot')) {
@@ -86,5 +88,8 @@ export default async function () {
     }
   }
 
-  return { checked: trades.length, closed: closedCount };
+  if (trades.length === 100) {
+    await tasks.enqueue(taskName, { cursor: trades[trades.length - 1].id });
+  }
+  return { checked: trades.length, closed: closedCount, nextBatch: trades.length === 100 };
 }
