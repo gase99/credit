@@ -1,5 +1,5 @@
 import { api } from 'sdk';
-import { normalizeSymbol } from '../lib/coingecko.js';
+import { normalizeAssetSymbol } from '../lib/market-data.js';
 import { getMarketOverview, getTicker24h } from '../lib/binance.js';
 import { getBinanceSignal } from '../lib/binance-signals.js';
 import {
@@ -56,7 +56,7 @@ async function showSignals(query, user) {
 
 async function showCoin(query, user, rawSymbol) {
   await enforceRateLimit('binance_signal', user.userId, 4);
-  const base = normalizeSymbol(rawSymbol).replace(/USDT$/, '');
+  const base = normalizeAssetSymbol(rawSymbol).replace(/USDT$/, '');
   const pair = base + 'USDT';
   const [signal, saved] = await Promise.all([
     getBinanceSignal({ market: 'spot', symbol: pair }),
