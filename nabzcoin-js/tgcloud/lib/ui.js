@@ -25,7 +25,7 @@ export function mainKeyboard() {
   return {
     keyboard: [
       [{ text: LABELS.signals }, { text: LABELS.market }],
-      [{ text: LABELS.alerts }, { text: LABELS.settings }],
+      [{ text: '📉 بازار Futures', callback_data: 'nav:futures' }, { text: LABELS.alerts }, { text: LABELS.settings }],
       [{ text: LABELS.bookmarks }, { text: LABELS.help }],
     ],
     resize_keyboard: true,
@@ -37,7 +37,8 @@ export function mainKeyboard() {
 export function homeInlineKeyboard() {
   return { inline_keyboard: [
     [{ text: LABELS.openSignals, callback_data: 'nav:signals' }, { text: LABELS.openMarket, callback_data: 'nav:market' }],
-    [{ text: LABELS.createAlert, callback_data: 'alert:start' }, { text: LABELS.openAlerts, callback_data: 'nav:alerts' }],
+    [{ text: 'بازار Futures', callback_data: 'nav:futures' }, { text: LABELS.createAlert, callback_data: 'alert:start' }],
+    [{ text: LABELS.openAlerts, callback_data: 'nav:alerts' }],
     [{ text: LABELS.bookmarks, callback_data: 'nav:bookmarks' }, { text: LABELS.settings, callback_data: 'nav:settings' }],
   ] };
 }
@@ -56,7 +57,7 @@ export function pickerKeyboard(prefix = 'coinpick') {
 
 export function marketKeyboard() {
   return { inline_keyboard: [
-    [{ text: LABELS.refresh, callback_data: 'market:refresh' }],
+    [{ text: LABELS.refresh, callback_data: 'market:refresh' }, { text: 'بازار Futures', callback_data: 'nav:futures' }],
     [{ text: LABELS.openSignals, callback_data: 'nav:signals' }, { text: LABELS.createAlert, callback_data: 'alert:start' }],
   ] };
 }
