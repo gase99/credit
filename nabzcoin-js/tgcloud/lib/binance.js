@@ -193,3 +193,30 @@ export async function getMarketOverview(market = 'spot', configured = DEFAULT_WA
     fetchedAt: Math.min(watchlist.fetchedAt, tickers.fetchedAt),
   };
 }
+
+
+export async function getFuturesPremium(symbol) {
+  const pair = normalizePair(symbol);
+  const key = 'binance:futures-premium:' + pair;
+  const result = await cachedJson(key, 10, () => {
+    const url = new URL(FUTURES_BASE + '/premiumIndex');
+    url.searchParams.set('symbol', pair);
+    return requestJson(url.toString(), 'futures premium index');
+  });
+  const row = result.data;
+  const markPrice = Number(row?.markPrice);
+  const indexPrice = Number(row?.indexPrice);
+  const fundingRate = Number(row?.lastFundingRate);
+  if (![markPrice, indexPrice, fundingRate].every(Number.isFinite) || markPrice <= 0 || indexPrice <= 0) {
+    throw new BinanceMarketError('اطلاعات قیمت مرجع قراردادهای آتی معتبر نیست.');
+  }
+  return {
+    symbol: pair,
+    markPrice,
+    indexPrice,
+    fundingRate,
+    nextFundingTime: Number(row.nextFundingTime) || null,
+    stale: result.stale,
+    fetchedAt: result.fetchedAt,
+  };
+}
