@@ -146,7 +146,7 @@ export default function BacktestPanel() {
             <div><span>سود خالص</span><b>{money(result.netProfit)}</b></div>
             <div><span>کارمزد شبیه‌سازی</span><b>{money(result.feesTotal)}</b></div>
           </div>
-          <p className="backtest-disclaimer">نسخه استراتژی: {result.strategyVersion}. از {result.candlesUsed} کندل بسته‌شده استفاده شد. هزینه‌ها شامل کارمزد و لغزش فرضی هستند. {result.strategyVersion === 'multi-timeframe-v1' ? 'تصمیم‌ها با همان موتور هفت‌تایم‌فریمی زنده و فقط با کندل‌های بسته‌شده ساخته شده‌اند.' : 'این حالت تک‌بازه‌ای و برای مقایسه آزمایشی است.'}</p>
+          <p className="backtest-disclaimer">نسخه استراتژی: {result.strategyVersion}. از {result.candlesUsed} کندل بسته‌شده استفاده شد. هزینه‌ها شامل کارمزد و لغزش فرضی هستند؛ funding، اهرم و liquidation شبیه‌سازی نمی‌شوند. {result.strategyVersion === 'multi-timeframe-v1' ? 'تصمیم‌ها با همان موتور هفت‌تایم‌فریمی زنده و فقط با کندل‌های بسته‌شده ساخته شده‌اند.' : 'این حالت تک‌بازه‌ای و برای مقایسه آزمایشی است.'}</p>
         </article>
       )}
       <div className="backtest-history">
