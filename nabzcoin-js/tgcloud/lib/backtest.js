@@ -115,6 +115,7 @@ export function runBacktest({
 
   for (let index = minHistory; index < candles.length; index += 1) {
     const candle = candles[index];
+    let exitedThisBar = false;
 
     if (position) {
       let exit = null;
@@ -144,10 +145,11 @@ export function runBacktest({
           reason: closed.reason,
         });
         position = null;
+        exitedThisBar = true;
       }
     }
 
-    if (!position && equity > 0) {
+    if (!position && !exitedThisBar && equity > 0) {
       // The strategy sees only bars that closed before this execution bar.
       const history = candles.slice(0, index);
       const signal = strategy(history);
@@ -186,6 +188,37 @@ export function runBacktest({
       }
     }
 
+    // If a position opens at this candle's open, evaluate its intrabar stop/target too.
+    if (position && position.entryTime === candle.openTime) {
+      let sameBarExit = null;
+      if (position.side === 'long') {
+        if (candle.low <= position.stopLoss) sameBarExit = { price: position.stopLoss, reason: 'stop_loss' };
+        else if (candle.high >= position.takeProfit) sameBarExit = { price: position.takeProfit, reason: 'take_profit' };
+      } else {
+        if (candle.high >= position.stopLoss) sameBarExit = { price: position.stopLoss, reason: 'stop_loss' };
+        else if (candle.low <= position.takeProfit) sameBarExit = { price: position.takeProfit, reason: 'take_profit' };
+      }
+      if (sameBarExit) {
+        const closed = closePosition(position, sameBarExit.price, fees, slippage, sameBarExit.reason);
+        equity += closed.grossPnl - closed.exitFee;
+        feesTotal += closed.exitFee;
+        if (closed.netPnl > 0) grossWins += closed.netPnl;
+        else if (closed.netPnl < 0) grossLosses += Math.abs(closed.netPnl);
+        trades.push({
+          side: position.side,
+          entryTime: position.entryTime,
+          exitTime: candle.openTime,
+          entryPrice: position.entryPrice,
+          exitPrice: closed.exitPrice,
+          quantity: position.quantity,
+          netPnl: closed.netPnl,
+          fees: closed.fees,
+          reason: closed.reason,
+        });
+        position = null;
+      }
+    }
+
     let markedEquity = equity;
     if (position) {
       const unrealized = position.side === 'long'
@@ -217,6 +250,9 @@ export function runBacktest({
       reason: closed.reason,
     });
     position = null;
+    peak = Math.max(peak, equity);
+    if (peak > 0) maxDrawdown = Math.max(maxDrawdown, (peak - equity) / peak);
+    equityCurve[equityCurve.length - 1] = { time: last.openTime, equity };
   }
 
   const wins = trades.filter((trade) => trade.netPnl > 0).length;
