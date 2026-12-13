@@ -1,6 +1,6 @@
 import { db } from 'sdk';
 import { and, desc, eq, gte, lt } from 'sdk/db';
-import { backtestRuns, paperTrades, signalHistory, userReports, users } from '../schema.js';
+import { backtestRuns, paperTrades, serviceHealth, signalHistory, userReports, users } from '../schema.js';
 
 const MAX_OPEN_PAPER_TRADES_PER_USER = 10;
 
@@ -361,8 +361,7 @@ export async function recordServiceHealth({ service, status, latencyMs = null, e
 }
 
 export async function listRecentServiceHealth(limit = 50) {
-  const { serviceHealth } = await import('../schema.js');
-  return db.select().from(serviceHealth)
+    return db.select().from(serviceHealth)
     .orderBy(desc(serviceHealth.checkedAt), desc(serviceHealth.id))
     .limit(Math.max(1, Math.min(Number(limit) || 50, 200)))
     .all();
