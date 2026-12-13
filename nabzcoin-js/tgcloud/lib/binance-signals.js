@@ -1,4 +1,4 @@
-import { getKlines, getWatchlist } from './binance.js';
+import { getFuturesPremium, getKlines, getTicker24h, getWatchlist } from './binance.js';
 import { SUPPORTED_INTERVALS, normalizeMarketType, normalizePair } from './market-data.js';
 import { analyzeTimeframe, buildMultiTimeframeSignal } from './signal-engine.js';
 import { saveSignalHistory } from './trading-repository.js';
@@ -34,7 +34,37 @@ export async function getBinanceSignal({ market = 'spot', symbol } = {}) {
     };
   }
 
-  const signal = buildMultiTimeframeSignal({ market: type, symbol: pair, analyses });
+  let signal = buildMultiTimeframeSignal({ market: type, symbol: pair, analyses });
+  let marketContext = null;
+  try {
+    if (type === 'futures') {
+      marketContext = await getFuturesPremium(pair);
+      if (marketContext.stale) throw new Error('Futures mark price is stale');
+    } else {
+      const tickerSnapshot = await getTicker24h(type, pair);
+      const ticker = tickerSnapshot.tickers[0];
+      if (!ticker || tickerSnapshot.stale) throw new Error('Spot ticker is unavailable or stale');
+      marketContext = { lastPrice: ticker.lastPrice, stale: false, fetchedAt: tickerSnapshot.fetchedAt };
+    }
+    if (signal.tradable) {
+      const entry = type === 'futures' ? marketContext.markPrice : marketContext.lastPrice;
+      const atr = Number(analyses['1h']?.indicators?.atr);
+      const direction = signal.action === 'SHORT' ? -1 : 1;
+      const risk = atr * 1.5;
+      const stopLoss = entry - (direction * risk);
+      const takeProfit1 = entry + (direction * risk * 1.5);
+      const takeProfit2 = entry + (direction * risk * 3);
+      if (![entry, stopLoss, takeProfit1, takeProfit2].every((value) => Number.isFinite(value) && value > 0)) {
+        signal = { ...signal, action: 'NO_ACTION', tradable: false, reason: 'invalid_current_market_risk_levels', entry: null, stopLoss: null, takeProfit1: null, takeProfit2: null };
+      } else {
+        signal = { ...signal, entry, stopLoss, takeProfit1, takeProfit2 };
+      }
+    }
+  } catch (error) {
+    signal = { ...signal, action: 'NO_ACTION', tradable: false, reason: 'current_market_price_unavailable', entry: null, stopLoss: null, takeProfit1: null, takeProfit2: null };
+    marketContext = { stale: true, warning: error?.message || 'market price unavailable' };
+  }
+
   let signalId = null;
   if (signal.timeframeScores) {
     const candleIdentity = snapshots.map((snapshot) => {
@@ -42,10 +72,10 @@ export async function getBinanceSignal({ market = 'spot', symbol } = {}) {
       return snapshot.interval + '-' + (latest?.openTime ?? 'missing');
     }).join('_');
     const sourceKey = [type, pair, signal.engineVersion, candleIdentity].join(':');
-    const stored = await saveSignalHistory({ ...signal, timeframeDetails }, sourceKey);
+    const stored = await saveSignalHistory({ ...signal, timeframeDetails: { ...timeframeDetails, marketContext } }, sourceKey);
     signalId = stored?.id ?? null;
   }
-  return { ...signal, timeframeDetails, signalId };
+  return { ...signal, timeframeDetails, marketContext, signalId };
 }
 
 async function mapLimit(items, concurrency, mapper) {
