@@ -1,14 +1,17 @@
 import { api } from 'sdk';
-import { getCoin, getTopCoins, normalizeSymbol } from '../lib/coingecko.js';
+import { getCoin, normalizeSymbol } from '../lib/coingecko.js';
+import { getMarketOverview } from '../lib/binance.js';
+import { getBinanceSignal } from '../lib/binance-signals.js';
+import { listSignalHistory } from '../lib/trading-repository.js';
 import {
   createAlert, ensureUser, listAlerts, listBookmarks,
 } from '../lib/repository.js';
 import { getSignal, getTopSignals } from '../lib/signals.js';
 import {
-  alertConfirmationText, alertListKeyboard, alertListText, coinKeyboard,
-  coinText, helpText, homeInlineKeyboard, mainKeyboard, marketKeyboard,
-  marketText, pickerKeyboard, settingsKeyboard, settingsText, signalKeyboard,
-  signalText,
+  alertConfirmationText, alertListKeyboard, alertListText, binanceMarketText,
+  binanceSignalText, coinKeyboard, coinText, helpText, homeInlineKeyboard,
+  mainKeyboard, marketKeyboard, pickerKeyboard, settingsKeyboard, settingsText,
+  signalHistoryText, signalKeyboard, signalText,
 } from '../lib/ui.js';
 
 async function send(chatId, text, replyMarkup) {
@@ -61,16 +64,31 @@ export default async function (message) {
     if (command === '/help') return await send(chatId, helpText(), homeInlineKeyboard());
 
     if (command === '/market') {
-      const coins = await getTopCoins(10);
-      return await send(chatId, marketText(coins, user.digitStyle === 'persian'), marketKeyboard());
+      const snapshot = await getMarketOverview('spot');
+      return await send(chatId, binanceMarketText(snapshot, user.digitStyle === 'persian'), marketKeyboard());
+    }
+
+    if (command === '/futures') {
+      const snapshot = await getMarketOverview('futures');
+      return await send(chatId, binanceMarketText(snapshot, user.digitStyle === 'persian'), {
+        inline_keyboard: [
+          [{ text: 'به‌روزرسانی Futures', callback_data: 'futures:refresh' }],
+          [{ text: 'نمای Spot', callback_data: 'nav:market' }, { text: 'تاریخچه سیگنال‌ها', callback_data: 'nav:signals' }],
+        ],
+      });
     }
 
     if (command === '/signals') {
-      const signals = await getTopSignals(10);
-      if (!signals.length) {
-        return await send(chatId, 'در حال حاضر دادهٔ کندلی کافی برای تولید سیگنال معتبر وجود ندارد.\n<code>──────────</code>', homeInlineKeyboard());
-      }
-      return await send(chatId, '<b>سیگنال‌های فعال · ۱/' + signals.length + '</b>\n\n' + signalText(signals[0], user.digitStyle === 'persian'), signalKeyboard(signals[0].symbol, 0, signals.length));
+      const rows = await listSignalHistory({ limit: 10 });
+      return await send(chatId, signalHistoryText(rows, user.digitStyle === 'persian'), homeInlineKeyboard());
+    }
+
+    if (command === '/signal') {
+      if (!parts[1]) return await send(chatId, 'قالب دستور:\n<code>/signal BTC</code> یا <code>/signal ETH futures</code>', homeInlineKeyboard());
+      const rawPair = parts[1].toUpperCase().endsWith('USDT') ? parts[1] : parts[1] + 'USDT';
+      const market = parts[2]?.toLowerCase() === 'futures' ? 'futures' : 'spot';
+      const signal = await getBinanceSignal({ market, symbol: rawPair });
+      return await send(chatId, binanceSignalText(signal, user.digitStyle === 'persian'), homeInlineKeyboard());
     }
 
     if (command === '/coin') {
