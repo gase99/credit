@@ -118,3 +118,205 @@ button:disabled { opacity: .55; cursor: wait; }
 
 .featured-signal { color: #e6bd70 !important; }
 .featured-label { color: #e6bd70 !important; font-style: normal; }
+
+
+/* Binance multi-market analysis */
+.binance-panel {
+  border: 1px solid var(--line, rgba(148, 163, 184, .18));
+  border-radius: 22px;
+  padding: 18px;
+  background: linear-gradient(145deg, rgba(202, 138, 4, .08), rgba(15, 23, 42, .02));
+}
+.binance-market-switch {
+  display: flex;
+  gap: 8px;
+  padding: 5px;
+  margin: 14px 0;
+  border-radius: 14px;
+  background: rgba(148, 163, 184, .10);
+}
+.binance-market-switch button {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+.binance-market-switch button.selected {
+  color: #111827;
+  background: #eab308;
+  box-shadow: 0 3px 12px rgba(202, 138, 4, .18);
+}
+.binance-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, .7fr) auto;
+  align-items: end;
+  gap: 9px;
+  margin: 16px 0;
+}
+.binance-controls label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted, #94a3b8);
+  font-size: 11px;
+}
+.binance-controls input,
+.binance-controls select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .2));
+  border-radius: 11px;
+  color: inherit;
+  background: var(--surface, rgba(15, 23, 42, .4));
+  font: inherit;
+}
+.binance-controls > button {
+  height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  color: #111827;
+  background: #eab308;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.binance-controls > button:disabled { opacity: .55; }
+.binance-preview-note,
+.binance-stale,
+.binance-no-trade {
+  margin: 10px 0;
+  color: var(--muted, #94a3b8);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.binance-subheading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 10px;
+  font-size: 13px;
+}
+.binance-subheading span {
+  color: var(--muted, #94a3b8);
+  font-size: 11px;
+}
+.binance-ticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.binance-ticker {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .16));
+  border-radius: 12px;
+  color: inherit;
+  background: var(--surface, rgba(15, 23, 42, .28));
+  text-align: right;
+}
+.binance-ticker b { font-size: 11px; }
+.binance-ticker strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; }
+.binance-ticker small { font-size: 10px; }
+.binance-signal-card,
+.binance-chart-card {
+  margin-top: 16px;
+  padding: 15px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .2));
+  border-radius: 16px;
+  background: var(--surface, rgba(15, 23, 42, .3));
+}
+.binance-signal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.binance-signal-head h3 { margin: 5px 0 0; font-size: 13px; }
+.binance-action {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.binance-action.positive-action { color: #15803d; background: rgba(34, 197, 94, .12); }
+.binance-action.negative-action { color: #dc2626; background: rgba(239, 68, 68, .12); }
+.binance-action.neutral { color: #a1a1aa; background: rgba(148, 163, 184, .12); }
+.binance-score-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 17px 0 12px;
+  color: var(--muted, #94a3b8);
+  font-size: 12px;
+}
+.binance-score-line strong { color: #eab308; font-size: 24px; font-variant-numeric: tabular-nums; }
+.binance-timeframe-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.binance-timeframe-grid div {
+  display: grid;
+  gap: 5px;
+  padding: 8px 3px;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, .09);
+  text-align: center;
+}
+.binance-timeframe-grid span { color: var(--muted, #94a3b8); font-size: 9px; }
+.binance-timeframe-grid b { font-size: 12px; font-variant-numeric: tabular-nums; }
+.binance-risk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 15px;
+}
+.binance-risk-grid div {
+  display: grid;
+  gap: 6px;
+  padding: 9px 6px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, .08);
+}
+.binance-risk-grid span { color: var(--muted, #94a3b8); font-size: 10px; }
+.binance-risk-grid b { font-size: 11px; overflow-wrap: anywhere; }
+.binance-disclaimer {
+  margin: 13px 0 0;
+  color: var(--muted, #94a3b8);
+  font-size: 10px;
+  line-height: 1.8;
+}
+.binance-sparkline {
+  display: block;
+  width: 100%;
+  height: 110px;
+  margin: 12px 0;
+  color: #eab308;
+}
+.binance-chart-empty { padding: 22px; color: var(--muted, #94a3b8); text-align: center; }
+.binance-chart-stats { display: flex; justify-content: space-between; font-size: 12px; }
+.binance-chart-stats span { color: var(--muted, #94a3b8); }
+@media (max-width: 560px) {
+  .binance-panel { padding: 13px; }
+  .binance-controls { grid-template-columns: 1fr 1fr; }
+  .binance-controls > button { grid-column: 1 / -1; width: 100%; }
+  .binance-ticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .binance-timeframe-grid { gap: 3px; }
+  .binance-timeframe-grid div { padding: 7px 1px; }
+  .binance-timeframe-grid span { font-size: 8px; }
+  .binance-timeframe-grid b { font-size: 10px; }
+  .binance-risk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
