@@ -12,6 +12,22 @@
     "price-alert-check": {
       "task": "checkAlerts",
       "cron": "*/5 * * * *"
+    },
+    "service-health-check": {
+      "task": "checkServices",
+      "cron": "*/5 * * * *"
+    },
+    "paper-trade-monitor": {
+      "task": "checkPaperTrades",
+      "cron": "* * * * *"
+    },
+    "daily-performance-report": {
+      "task": "sendDailyReport",
+      "cron": "0 8 * * *"
+    },
+    "weekly-performance-report": {
+      "task": "sendWeeklyReport",
+      "cron": "0 8 * * 1"
     }
   }
 }
