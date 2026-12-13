@@ -48,15 +48,27 @@ export default async function (input, ctx) {
     const started = await startBacktestRun({ runId: run.id, userId });
     if (!started) throw new EndpointError('شروع اجرای بک‌تست ممکن نشد؛ دوباره تلاش کنید.');
 
-    const result = simulate({
-      candles: snapshot.candles,
-      strategy: createIndicatorStrategy({ market, threshold }),
-      market,
-      initialCapital,
-      feeRate,
-      slippageRate,
-      positionFraction,
-    });
+    let result;
+    try {
+      result = simulate({
+        candles: snapshot.candles,
+        strategy: createIndicatorStrategy({ market, threshold }),
+        market,
+        initialCapital,
+        feeRate,
+        slippageRate,
+        positionFraction,
+      });
+    } catch (simulationError) {
+      await finishBacktestRun({
+        runId: run.id,
+        userId,
+        finalEquity: initialCapital,
+        metrics: { error: 'simulation_failed' },
+        status: 'failed',
+      });
+      throw simulationError;
+    }
 
     const metrics = {
       netProfit: result.netProfit,
