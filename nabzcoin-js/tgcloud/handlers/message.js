@@ -1,5 +1,5 @@
 import { api } from 'sdk';
-import { getCoin, normalizeSymbol } from '../lib/coingecko.js';
+import { normalizeSymbol } from '../lib/coingecko.js';
 import { getMarketOverview, getTicker24h } from '../lib/binance.js';
 import { getBinanceSignal } from '../lib/binance-signals.js';
 import { listSignalHistory } from '../lib/trading-repository.js';
@@ -7,12 +7,11 @@ import { enforceRateLimit } from '../lib/rate-limit.js';
 import {
   createAlert, ensureUser, listAlerts, listBookmarks,
 } from '../lib/repository.js';
-import { getSignal, getTopSignals } from '../lib/signals.js';
 import {
   alertConfirmationText, alertListKeyboard, alertListText, binanceMarketText,
-  binanceSignalText, coinKeyboard, coinText, helpText, homeInlineKeyboard,
+  binanceSignalText, coinKeyboard, helpText, homeInlineKeyboard,
   mainKeyboard, marketKeyboard, pickerKeyboard, settingsKeyboard, settingsText,
-  signalHistoryText, signalKeyboard, signalText,
+  signalHistoryText,
 } from '../lib/ui.js';
 
 async function send(chatId, text, replyMarkup) {
