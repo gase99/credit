@@ -60,10 +60,10 @@ export async function saveSignalHistory(signal, sourceKey) {
       ':symbol': symbol,
       ':action': action,
       ':score': score,
-      ':entry': Number.isFinite(Number(signal.entry)) ? Number(signal.entry) : null,
-      ':stop_loss': Number.isFinite(Number(signal.stopLoss)) ? Number(signal.stopLoss) : null,
-      ':take_profit_1': Number.isFinite(Number(signal.takeProfit1)) ? Number(signal.takeProfit1) : null,
-      ':take_profit_2': Number.isFinite(Number(signal.takeProfit2)) ? Number(signal.takeProfit2) : null,
+      ':entry': optionalPositive(signal.entry, 'قیمت ورود'),
+      ':stop_loss': optionalPositive(signal.stopLoss, 'حد ضرر'),
+      ':take_profit_1': optionalPositive(signal.takeProfit1, 'حد سود اول'),
+      ':take_profit_2': optionalPositive(signal.takeProfit2, 'حد سود دوم'),
       ':engine_version': String(signal.engineVersion || 'unknown').slice(0, 40),
       ':timeframe_scores_json': json(signal.timeframeScores),
       ':snapshot_json': json(signal.timeframeDetails),
@@ -215,10 +215,27 @@ export async function createBacktestRun({
   return db.select().from(backtestRuns).where(eq(backtestRuns.id, Number(result.lastInsertRowid))).get();
 }
 
+export async function startBacktestRun({ runId, userId }) {
+  const owner = userIdOf(userId);
+  const id = Number(runId);
+  if (!Number.isSafeInteger(id) || id <= 0) throw new TypeError('شناسه بک‌تست معتبر نیست.');
+  const result = await db.update(backtestRuns).set({ status: 'running' }).where(and(
+    eq(backtestRuns.id, id),
+    eq(backtestRuns.userId, owner),
+    eq(backtestRuns.status, 'queued'),
+  )).run();
+  if (result.rowsAffected !== 1) return null;
+  return db.select().from(backtestRuns).where(and(
+    eq(backtestRuns.id, id),
+    eq(backtestRuns.userId, owner),
+  )).get();
+}
+
 export async function finishBacktestRun({ runId, userId, finalEquity, metrics, status = 'completed' }) {
   const owner = userIdOf(userId);
   const id = Number(runId);
-  const equity = positive(finalEquity, 'ارزش نهایی');
+  const equity = Number(finalEquity);
+  if (!Number.isFinite(equity) || equity < 0) throw new TypeError('ارزش نهایی باید عددی غیرمنفی باشد.');
   if (!Number.isSafeInteger(id) || id <= 0) throw new TypeError('شناسه بک‌تست معتبر نیست.');
   if (!['completed', 'failed'].includes(status)) throw new TypeError('وضعیت بک‌تست معتبر نیست.');
   const result = await db.update(backtestRuns).set({
