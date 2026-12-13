@@ -375,3 +375,13 @@ export async function listAllOpenPaperTrades(limit = 1000) {
     .limit(Math.max(1, Math.min(Number(limit) || 1000, 2000)))
     .all();
 }
+
+
+export async function listUserReports(userId, limit = 20) {
+  const owner = userIdOf(userId);
+  return db.select().from(userReports)
+    .where(eq(userReports.userId, owner))
+    .orderBy(desc(userReports.createdAt), desc(userReports.id))
+    .limit(Math.max(1, Math.min(Number(limit) || 20, 50)))
+    .all();
+}
