@@ -18,7 +18,7 @@ function fixtures(score, daily = score, weekly = score) {
 
 test('timeframe weights cover all seven configured intervals and sum to one', () => {
   assert.deepEqual(Object.keys(TIMEFRAME_WEIGHTS), [...SUPPORTED_INTERVALS]);
-  assert.equal(Object.values(TIMEFRAME_WEIGHTS).reduce((sum, value) => sum + value, 0), 1);
+  assert.ok(Math.abs(Object.values(TIMEFRAME_WEIGHTS).reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
 });
 
 test('spot engine emits BUY only with positive score and bullish higher-timeframe alignment', () => {
