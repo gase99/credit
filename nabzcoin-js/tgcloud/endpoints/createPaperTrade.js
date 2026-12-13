@@ -1,11 +1,13 @@
 import { EndpointError } from 'sdk';
 import { getSignalHistoryById, openPaperTrade } from '../lib/trading-repository.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 
 const PAPER_FEE_RATE = Object.freeze({ spot: 0.001, futures: 0.0005 });
 
 export default async function (input, ctx) {
   const userId = Number(ctx?.initData?.user?.id);
   if (!Number.isSafeInteger(userId) || userId <= 0) throw new EndpointError('اطلاعات کاربر تلگرام معتبر نیست.');
+  await enforceRateLimit('paper_open', userId, 10);
   const signalId = Number(input?.signalId);
   const quantity = Number(input?.quantity);
   if (!Number.isSafeInteger(signalId) || signalId <= 0 || !Number.isFinite(quantity) || quantity <= 0) {
