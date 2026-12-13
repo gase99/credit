@@ -1,5 +1,5 @@
 import { api } from 'sdk';
-import { normalizeSymbol } from '../lib/coingecko.js';
+import { normalizeAssetSymbol } from '../lib/market-data.js';
 import { getMarketOverview, getTicker24h } from '../lib/binance.js';
 import { getBinanceSignal } from '../lib/binance-signals.js';
 import { listSignalHistory } from '../lib/trading-repository.js';
@@ -98,7 +98,7 @@ export default async function (message) {
     if (command === '/coin') {
       if (!parts[1]) return await send(chatId, 'رمزارز موردنظر را انتخاب کنید:', pickerKeyboard('coinpick'));
       await enforceRateLimit('binance_signal', user.userId, 4);
-      const symbol = normalizeSymbol(parts[1]).replace(/USDT$/, '');
+      const symbol = normalizeAssetSymbol(parts[1]).replace(/USDT$/, '');
       const [signal, bookmarks] = await Promise.all([
         getBinanceSignal({ market: 'spot', symbol: symbol + 'USDT' }),
         listBookmarks(user.userId),
@@ -110,7 +110,7 @@ export default async function (message) {
     if (command === '/alert') {
       if (parts.length === 1) return await send(chatId, 'برای کدام رمزارز هشدار ثبت کنیم؟', pickerKeyboard('alertpick'));
       if (parts.length !== 3) return await send(chatId, 'قالب دستور:\n<code>/alert BTC 65000</code>', homeInlineKeyboard());
-      const symbol = normalizeSymbol(parts[1]);
+      const symbol = normalizeAssetSymbol(parts[1]);
       const target = parsePrice(parts[2]);
       const coin = await getCoin(symbol);
       const current = Number(coin?.current_price);
