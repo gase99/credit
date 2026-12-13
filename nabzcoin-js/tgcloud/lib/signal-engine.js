@@ -152,6 +152,12 @@ export function buildMultiTimeframeSignal({ market, symbol, analyses }) {
   const risk = atr * 1.5;
   const direction = action === 'SHORT' ? -1 : 1;
   const active = action !== 'NO_ACTION';
+  const stopLoss = entry - (direction * risk);
+  const takeProfit1 = entry + (direction * risk * 1.5);
+  const takeProfit2 = entry + (direction * risk * 3);
+  if (active && [stopLoss, takeProfit1, takeProfit2].some((level) => !Number.isFinite(level) || level <= 0)) {
+    return { market: type, symbol, action: 'NO_ACTION', score, tradable: false, reason: 'risk_levels_out_of_range', timeframeScores, engineVersion: SIGNAL_ENGINE_VERSION };
+  }
   return {
     market: type,
     symbol,
@@ -159,10 +165,11 @@ export function buildMultiTimeframeSignal({ market, symbol, analyses }) {
     score,
     scoreMeaning: 'heuristic_score_not_probability',
     tradable: active,
+    reason: active ? null : 'score_threshold_or_higher_timeframe_conflict',
     entry: active ? round(entry, 10) : null,
-    stopLoss: active ? round(entry - (direction * risk), 10) : null,
-    takeProfit1: active ? round(entry + (direction * risk * 1.5), 10) : null,
-    takeProfit2: active ? round(entry + (direction * risk * 3), 10) : null,
+    stopLoss: active ? round(stopLoss, 10) : null,
+    takeProfit1: active ? round(takeProfit1, 10) : null,
+    takeProfit2: active ? round(takeProfit2, 10) : null,
     riskReward1: active ? 1.5 : null,
     riskReward2: active ? 3 : null,
     atr: round(atr, 10),
