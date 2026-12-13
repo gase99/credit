@@ -471,3 +471,32 @@ button:disabled { opacity: .55; cursor: wait; }
   .backtest-field-row button { grid-column: 1 / -1; }
   .backtest-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+.signal-history-panel {
+  padding: 15px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .16));
+  border-radius: 18px;
+}
+.signal-history-list { display: grid; gap: 8px; }
+.signal-history-row {
+  padding: 11px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .13));
+  border-radius: 12px;
+  background: var(--surface, rgba(15, 23, 42, .24));
+}
+.signal-history-title { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.signal-history-title span { font-size: 11px; font-weight: 800; }
+.signal-history-prices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.signal-history-prices span { color: var(--muted, #94a3b8); font-size: 9px; }
+.signal-history-prices b { display: block; margin-top: 3px; color: var(--text, inherit); font-size: 10px; overflow-wrap: anywhere; }
+.signal-history-row > small { color: var(--muted, #94a3b8); font-size: 9px; }
+@media (max-width: 560px) {
+  .signal-history-panel { padding: 12px; }
+  .signal-history-prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
