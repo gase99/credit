@@ -1,5 +1,5 @@
 import { db } from 'sdk';
-import { and, desc, eq, gte, lt } from 'sdk/db';
+import { and, asc, desc, eq, gt, gte, lt } from 'sdk/db';
 import { backtestRuns, paperTrades, serviceHealth, signalHistory, userReports, users } from '../schema.js';
 
 const MAX_OPEN_PAPER_TRADES_PER_USER = 10;
@@ -326,12 +326,19 @@ export async function getPaperTrade(userId, tradeId) {
 }
 
 
-export async function listReportRecipients() {
+export async function listReportRecipients(afterUserId = 0, limit = 25) {
+  const cursor = Number(afterUserId);
+  if (!Number.isSafeInteger(cursor) || cursor < 0) throw new TypeError('نشانگر گزارش معتبر نیست.');
   return db.select({
     userId: users.userId,
     firstName: users.firstName,
     digitStyle: users.digitStyle,
-  }).from(users).where(eq(users.notificationsEnabled, true)).all();
+  }).from(users).where(and(
+    eq(users.notificationsEnabled, true),
+    gt(users.userId, cursor),
+  )).orderBy(asc(users.userId))
+    .limit(Math.max(1, Math.min(Number(limit) || 25, 50)))
+    .all();
 }
 
 export async function listClosedPaperTrades(userId, startTime, endTime) {
