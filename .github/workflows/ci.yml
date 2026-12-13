@@ -38,8 +38,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: nabzcoin-js/package-lock.json
       - name: نصب وابستگی‌های JavaScript
         run: npm install --ignore-scripts
       - name: بررسی تنظیمات و CLI
