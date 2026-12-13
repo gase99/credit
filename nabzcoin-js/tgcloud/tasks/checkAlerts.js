@@ -29,10 +29,8 @@ export default async function () {
     if (!reached) continue;
 
     const user = await getUser(alert.userId);
-    if (!user || !user.notificationsEnabled) {
-      await claimAlert(alert.id);
-      continue;
-    }
+    // Keep alerts active while notifications are disabled; the user may re-enable them later.
+    if (!user || !user.notificationsEnabled) continue;
     if (!(await claimAlert(alert.id))) continue;
 
     const direction = alert.direction === 'above' ? 'به بالاتر از' : 'به پایین‌تر از';
