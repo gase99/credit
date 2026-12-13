@@ -21,6 +21,10 @@
       "task": "checkPaperTrades",
       "cron": "* * * * *"
     },
+    "watchlist-signal-scan": {
+      "task": "scanWatchlistSignals",
+      "cron": "*/15 * * * *"
+    },
     "daily-performance-report": {
       "task": "sendDailyReport",
       "cron": "0 8 * * *"
