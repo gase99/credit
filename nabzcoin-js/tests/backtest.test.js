@@ -100,3 +100,34 @@ test('indicator strategy is market-specific and waits for sufficient history', (
   assert.equal(spot(historyBars(40)).action, 'NO_ACTION');
   assert.equal(futures(historyBars(40)).action, 'NO_ACTION');
 });
+
+
+test('multi-timeframe strategy ignores candles that had not closed at decision time', async () => {
+  const { createMultiTimeframeStrategy } = await import('../tgcloud/lib/backtest.js');
+  const { SUPPORTED_INTERVALS } = await import('../tgcloud/lib/market-data.js');
+  const makeSeries = (futureClose) => Array.from({ length: 101 }, (_, index) => {
+    const close = index === 100 ? futureClose : 100 + (index * 0.5);
+    const open = close - 0.2;
+    return {
+      openTime: index * 60_000,
+      closeTime: (index * 60_000) + 59_999,
+      open,
+      high: close + 0.5,
+      low: open - 0.5,
+      close,
+      volume: 1000 + index,
+    };
+  });
+  const candlesByInterval = Object.fromEntries(SUPPORTED_INTERVALS.map((interval) => [interval, makeSeries(150)]));
+  const history = candlesByInterval['1h'].slice(40, 100);
+  const strategyA = createMultiTimeframeStrategy({ market: 'spot', symbol: 'BTCUSDT', candlesByInterval });
+  const resultA = strategyA(history);
+
+  const changedFuture = Object.fromEntries(SUPPORTED_INTERVALS.map((interval) => [
+    interval,
+    makeSeries(1_000_000_000),
+  ]));
+  const strategyB = createMultiTimeframeStrategy({ market: 'spot', symbol: 'BTCUSDT', candlesByInterval: changedFuture });
+  const resultB = strategyB(history);
+  assert.deepEqual(resultA, resultB);
+});
