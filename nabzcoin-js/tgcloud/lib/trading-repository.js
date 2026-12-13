@@ -85,7 +85,7 @@ export async function listSignalHistory({ market, symbol, limit = 30 } = {}) {
 }
 
 export async function openPaperTrade({
-  userId, signalId, market, symbol, side, quantity, entryFee = 0,
+  userId, signalId, market, symbol, side, quantity, entryFeeRate = 0.001,
 }) {
   const owner = userIdOf(userId);
   const type = marketOf(market);
@@ -94,8 +94,8 @@ export async function openPaperTrade({
   if (!['long', 'short'].includes(direction)) throw new TypeError('جهت معامله معتبر نیست.');
   if (type === 'spot' && direction !== 'long') throw new TypeError('در معاملات Spot فقط موقعیت خرید مجاز است.');
   const size = positive(quantity, 'حجم معامله');
-  const fee = Number(entryFee);
-  if (!Number.isFinite(fee) || fee < 0) throw new TypeError('کارمزد ورود معتبر نیست.');
+  const feeRate = Number(entryFeeRate);
+  if (!Number.isFinite(feeRate) || feeRate < 0 || feeRate > 0.01) throw new TypeError('نرخ کارمزد ورود معتبر نیست.');
 
   const signalKey = Number(signalId);
   if (!Number.isSafeInteger(signalKey) || signalKey <= 0) throw new TypeError('شناسه سیگنال معتبر نیست.');
@@ -108,6 +108,7 @@ export async function openPaperTrade({
   const stop = optionalPositive(signal.stopLoss, 'حد ضرر سیگنال');
   const target1 = optionalPositive(signal.takeProfit1, 'حد سود اول سیگنال');
   const target2 = optionalPositive(signal.takeProfit2, 'حد سود دوم سیگنال');
+  const fee = entry * size * feeRate;
   if (direction === 'long') {
     if (stop !== null && stop >= entry) throw new TypeError('حد ضرر خرید باید پایین‌تر از ورود باشد.');
     if (target1 !== null && target1 <= entry) throw new TypeError('حد سود خرید باید بالاتر از ورود باشد.');
@@ -143,13 +144,13 @@ export async function openPaperTrade({
   return db.select().from(paperTrades).where(eq(paperTrades.id, Number(result.lastInsertRowid))).get();
 }
 
-export async function closePaperTrade({ userId, tradeId, exitPrice, exitFee = 0 }) {
+export async function closePaperTrade({ userId, tradeId, exitPrice, exitFeeRate = 0.001 }) {
   const owner = userIdOf(userId);
   const id = Number(tradeId);
   const exit = positive(exitPrice, 'قیمت خروج');
-  const fee = Number(exitFee);
+  const feeRate = Number(exitFeeRate);
   if (!Number.isSafeInteger(id) || id <= 0) throw new TypeError('شناسه معامله معتبر نیست.');
-  if (!Number.isFinite(fee) || fee < 0) throw new TypeError('کارمزد خروج معتبر نیست.');
+  if (!Number.isFinite(feeRate) || feeRate < 0 || feeRate > 0.01) throw new TypeError('نرخ کارمزد خروج معتبر نیست.');
 
   const result = await db.run(
     `UPDATE paper_trades
@@ -158,11 +159,11 @@ export async function closePaperTrade({ userId, tradeId, exitPrice, exitFee = 0 
          realized_pnl = CASE
            WHEN side = 'long' THEN ((:exit_price - entry_price) * quantity)
            ELSE ((entry_price - :exit_price) * quantity)
-         END - fees_paid - :exit_fee,
-         fees_paid = fees_paid + :exit_fee,
+         END - fees_paid - (:exit_price * quantity * :exit_fee_rate),
+         fees_paid = fees_paid + (:exit_price * quantity * :exit_fee_rate),
          closed_at = unixepoch()
      WHERE id = :id AND user_id = :user_id AND status = 'open'`,
-    { ':exit_price': exit, ':exit_fee': fee, ':id': id, ':user_id': owner },
+    { ':exit_price': exit, ':exit_fee_rate': feeRate, ':id': id, ':user_id': owner },
   );
   if (result.rowsAffected !== 1) return null;
   return db.select().from(paperTrades).where(and(
