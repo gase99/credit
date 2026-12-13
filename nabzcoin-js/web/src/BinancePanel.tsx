@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { callEndpoint, hasServerlessBridge } from './telegram';
 
 type Market = 'spot' | 'futures';
@@ -119,7 +120,7 @@ export default function BinancePanel() {
     return () => { active = false; };
   }, [market]);
 
-  async function analyze(event?: React.FormEvent<HTMLFormElement>) {
+  async function analyze(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     let pair = symbol.trim().toUpperCase().replace(/\s+/g, '');
     if (/^[A-Z0-9]{2,20}$/.test(pair) && !pair.endsWith('USDT')) pair += 'USDT';
