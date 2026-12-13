@@ -9,12 +9,14 @@ import {
   normalizeMarketType,
   normalizePair,
 } from '../lib/market-data.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 
 export default async function (input, ctx) {
   const userId = Number(ctx?.initData?.user?.id);
   if (!Number.isSafeInteger(userId) || userId <= 0) {
     throw new EndpointError('اطلاعات کاربر تلگرام معتبر نیست.');
   }
+  await enforceRateLimit('binance_market', userId, 20);
 
   let market;
   let symbol = null;
