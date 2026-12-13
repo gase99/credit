@@ -1,5 +1,5 @@
 import { EndpointError } from 'sdk';
-import { normalizeSymbol } from '../lib/coingecko.js';
+import { normalizeAssetSymbol } from '../lib/market-data.js';
 import { getTicker24h } from '../lib/binance.js';
 import { enforceRateLimit } from '../lib/rate-limit.js';
 import { createAlert, ensureUser } from '../lib/repository.js';
@@ -12,7 +12,7 @@ export default async function (input, ctx) {
   let symbol;
   const targetPrice = Number(input?.targetPrice);
   try {
-    symbol = normalizeSymbol(input?.symbol).replace(/USDT$/, '');
+    symbol = normalizeAssetSymbol(input?.symbol).replace(/USDT$/, '');
   } catch {
     throw new EndpointError('نماد رمزارز معتبر نیست.');
   }
