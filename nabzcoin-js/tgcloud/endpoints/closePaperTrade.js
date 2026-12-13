@@ -1,6 +1,7 @@
 import { EndpointError } from 'sdk';
 import { getTicker24h } from '../lib/binance.js';
 import { closePaperTrade, getPaperTrade } from '../lib/trading-repository.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 
 const PAPER_FEE_RATE = Object.freeze({ spot: 0.001, futures: 0.0005 });
 
@@ -8,6 +9,7 @@ export default async function (input, ctx) {
   const userId = Number(ctx?.initData?.user?.id);
   const tradeId = Number(input?.tradeId);
   if (!Number.isSafeInteger(userId) || userId <= 0) throw new EndpointError('اطلاعات کاربر تلگرام معتبر نیست.');
+  await enforceRateLimit('paper_close', userId, 10);
   if (!Number.isSafeInteger(tradeId) || tradeId <= 0) throw new EndpointError('شناسه معامله معتبر نیست.');
 
   try {
