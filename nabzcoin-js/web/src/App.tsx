@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AppRoot } from '@telegram-apps/telegram-ui';
+import BinancePanel from './BinancePanel';
 import {
   callEndpoint,
   hasServerlessBridge,
@@ -252,6 +253,8 @@ export default function App() {
           </div>
           <div className="hero-orbit"><span>₿</span><i>◆</i><b>Ξ</b></div>
         </section>
+
+        <BinancePanel />
 
         <section className="section-block">
           <div className="section-heading">
