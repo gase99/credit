@@ -50,6 +50,7 @@ export default async function (message) {
       : ({
           '📊 سیگنال‌های فعال': '/signals',
           '💹 بازار': '/market',
+          '📉 بازار Futures': '/futures',
           '🔔 هشدارها': '/myalerts',
           '⚙️ تنظیمات': '/settings',
           'ℹ️ راهنما': '/help',
@@ -110,11 +111,12 @@ export default async function (message) {
     if (command === '/alert') {
       if (parts.length === 1) return await send(chatId, 'برای کدام رمزارز هشدار ثبت کنیم؟', pickerKeyboard('alertpick'));
       if (parts.length !== 3) return await send(chatId, 'قالب دستور:\n<code>/alert BTC 65000</code>', homeInlineKeyboard());
+      await enforceRateLimit('alert_create', user.userId, 10);
       const symbol = normalizeAssetSymbol(parts[1]);
       const target = parsePrice(parts[2]);
-      const coin = await getCoin(symbol);
-      const current = Number(coin?.current_price);
-      if (!Number.isFinite(current) || current <= 0) throw new Error('Market price is invalid');
+      const snapshot = await getTicker24h('spot', symbol + 'USDT');
+      const current = Number(snapshot.tickers[0]?.lastPrice);
+      if (snapshot.stale || !Number.isFinite(current) || current <= 0) throw new Error('Binance price is unavailable or stale');
       const direction = target >= current ? 'above' : 'below';
       await createAlert(user.userId, symbol, target, direction);
       return await send(chatId, alertConfirmationText(symbol, target, user.digitStyle === 'persian'), homeInlineKeyboard());
