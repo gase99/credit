@@ -1,5 +1,6 @@
 import { EndpointError } from 'sdk';
-import { getCoin, normalizeSymbol } from '../lib/coingecko.js';
+import { normalizeSymbol } from '../lib/coingecko.js';
+import { getTicker24h } from '../lib/binance.js';
 import { createAlert, ensureUser } from '../lib/repository.js';
 
 export default async function (input, ctx) {
@@ -9,7 +10,7 @@ export default async function (input, ctx) {
   let symbol;
   const targetPrice = Number(input?.targetPrice);
   try {
-    symbol = normalizeSymbol(input?.symbol);
+    symbol = normalizeSymbol(input?.symbol).replace(/USDT$/, '');
   } catch {
     throw new EndpointError('نماد رمزارز معتبر نیست.');
   }
@@ -19,10 +20,10 @@ export default async function (input, ctx) {
 
   try {
     const user = await ensureUser(telegramUser);
-    const coin = await getCoin(symbol);
-    const currentPrice = Number(coin.current_price);
-    if (!Number.isFinite(currentPrice) || currentPrice <= 0) {
-      throw new Error('Market price is invalid');
+    const snapshot = await getTicker24h('spot', symbol + 'USDT');
+    const currentPrice = Number(snapshot.tickers[0]?.lastPrice);
+    if (snapshot.stale || !Number.isFinite(currentPrice) || currentPrice <= 0) {
+      throw new Error('Binance market price is unavailable or stale');
     }
     const direction = targetPrice >= currentPrice ? 'above' : 'below';
     const alert = await createAlert(user.userId, symbol, targetPrice, direction);
