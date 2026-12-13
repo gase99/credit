@@ -1,17 +1,17 @@
 import { EndpointError } from 'sdk';
-import { getTopCoins } from '../lib/coingecko.js';
-import { getTopSignals } from '../lib/signals.js';
+import { getMarketOverview } from '../lib/binance.js';
 import { ensureUser, listAlerts, listBookmarks } from '../lib/repository.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 
 export default async function (_input, ctx) {
   const telegramUser = ctx?.initData?.user;
   if (!telegramUser?.id) throw new EndpointError('اطلاعات کاربر تلگرام در دسترس نیست.');
+  await enforceRateLimit('dashboard', telegramUser.id, 20);
 
   try {
     const user = await ensureUser(telegramUser);
-    const [coins, signals, alerts, bookmarks] = await Promise.all([
-      getTopCoins(10),
-      getTopSignals(10),
+    const [market, alerts, bookmarks] = await Promise.all([
+      getMarketOverview('spot'),
       listAlerts(user.userId, 10),
       listBookmarks(user.userId),
     ]);
@@ -23,14 +23,15 @@ export default async function (_input, ctx) {
         digitStyle: user.digitStyle,
         notificationsEnabled: user.notificationsEnabled,
       },
-      coins: coins.map((coin) => ({
-        id: coin.id,
-        symbol: String(coin.symbol || '').toUpperCase(),
-        name: coin.name,
-        price: Number(coin.current_price),
-        change24h: Number(coin.price_change_percentage_24h || 0),
+      coins: market.symbols.slice(0, 10).map((item) => ({
+        id: item.symbol,
+        symbol: item.symbol.replace(/USDT$/, ''),
+        name: item.symbol.replace(/USDT$/, ''),
+        price: item.lastPrice,
+        change24h: item.priceChangePercent,
       })),
-      signals,
+      signals: [],
+      marketStale: market.stale,
       alerts,
       bookmarks: bookmarks.map((row) => row.symbol),
     };
