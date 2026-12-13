@@ -150,7 +150,10 @@ export default async function (query) {
       } catch {}
     }
     try {
-      await edit(query, 'در دریافت اطلاعات مشکلی پیش آمد. لطفاً دوباره تلاش کنید.\n<code>──────────</code>', homeInlineKeyboard());
+      const safeMessage = error instanceof RangeError || error instanceof TypeError
+        ? error.message
+        : 'در دریافت اطلاعات مشکلی پیش آمد. لطفاً دوباره تلاش کنید.';
+      await edit(query, safeMessage + '\n<code>──────────</code>', homeInlineKeyboard());
     } catch {}
   }
 }
