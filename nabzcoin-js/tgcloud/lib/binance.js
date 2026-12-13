@@ -220,3 +220,18 @@ export async function getFuturesPremium(symbol) {
     fetchedAt: result.fetchedAt,
   };
 }
+
+
+export async function getAllFuturesPremiums() {
+  const key = 'binance:futures-premium:all';
+  const result = await cachedJson(key, 10, () => requestJson(FUTURES_BASE + '/premiumIndex', 'futures premium index'));
+  const rows = Array.isArray(result.data) ? result.data : [];
+  const premiums = rows.map((row) => ({
+    symbol: String(row?.symbol || ''),
+    markPrice: Number(row?.markPrice),
+    indexPrice: Number(row?.indexPrice),
+    fundingRate: Number(row?.lastFundingRate),
+    nextFundingTime: Number(row?.nextFundingTime) || null,
+  })).filter((row) => row.symbol && Number.isFinite(row.markPrice) && row.markPrice > 0);
+  return { premiums, stale: result.stale, fetchedAt: result.fetchedAt };
+}
