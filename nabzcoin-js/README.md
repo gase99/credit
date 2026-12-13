@@ -41,7 +41,6 @@ nabzcoin-js/
     │   ├── createAlert.js
     │   └── updateSettings.js
     ├── lib/
-    │   ├── coingecko.js
     │   ├── binance.js
     │   ├── market-data.js
     │   ├── indicators.js
@@ -53,20 +52,24 @@ nabzcoin-js/
     │   ├── reporting.js
     │   ├── rate-limit.js
     │   ├── repository.js
-    │   ├── signals.js
     │   └── ui.js
     └── tasks/
         ├── checkAlerts.js
         ├── checkPaperTrades.js
         ├── checkServices.js
+        ├── cleanupData.js
+        ├── enqueuePaperTradeMonitor.js
+        ├── enqueueWatchlistScan.js
+        ├── scanWatchlistSignals.js
         ├── sendDailyReport.js
-        └── sendWeeklyReport.js
+        ├── sendWeeklyReport.js
+        └── sendPerformanceReportBatch.js
 ```
 
 ## پیاده‌سازی فعلی
 
-- دستورات `/start`, `/help`, `/signals`, `/market`, `/coin`, `/alert`, `/myalerts`, `/settings`, `/bookmarks`.
-- منوی پاسخ و callbackهای بازار، صفحه‌بندی سیگنال، انتخاب رمزارز، نشان‌گذاری، ثبت هشدار سریع، حذف هشدار و تنظیمات.
+- دستورات `/start`, `/help`, `/signals`, `/market`, `/futures`, `/signal`, `/coin`, `/alert`, `/myalerts`, `/settings`, `/bookmarks`.
+- منوی پاسخ و callbackهای بازار Spot/Futures، تاریخچه سیگنال، انتخاب رمزارز، نشان‌گذاری، ثبت هشدار سریع، حذف هشدار و تنظیمات.
 - جداول کاربران، تنظیمات، نشان‌شده‌ها و هشدارها؛ بدون Foreign Key، مطابق محدودیت tgcloud.
 - Binance public market data برای Spot و USDⓈ-M Futures، فهرست بازارهای فعال، ticker 24h و کندل‌های OHLCV.
 - هفت بازهٔ زمانی 1m، 5m، 15m، 1h، 4h، 1d و 1w؛ واچ‌لیست پیش‌فرض ۲۲ جفت‌ارز USDT و قابل تغییر در پیکربندی.
@@ -76,7 +79,7 @@ nabzcoin-js/
 - ذخیرهٔ تاریخچه سیگنال با نسخه موتور و کلید یکتا برای جلوگیری از ثبت تکراری.
 - معاملات آزمایشی از روی سیگنال ذخیره‌شده، با کارمزد فرضی؛ هیچ سفارش واقعی یا کلید معاملاتی استفاده نمی‌شود.
 - بک‌تست تک‌بازه‌ای نسخه اول با اجرای ورود در کندل بعدی، جلوگیری از look-ahead، کارمزد، لغزش و اولویت محافظه‌کارانه حد ضرر در برخورد هم‌زمان.
-- CoinGecko فعلاً برای مسیرهای قدیمی ربات باقی مانده و در فاز ادغام نهایی حذف یا محدود خواهد شد.
+- مسیرهای اصلی بازار، سیگنال، هشدار و داشبورد اکنون از Binance استفاده می‌کنند؛ وابستگی‌های CoinGecko از runtime حذف شده‌اند.
 - بررسی هشدارها و سلامت Binance هر پنج دقیقه؛ پایش معاملات آزمایشی هر دقیقه؛ گزارش روزانه و هفتگی عملکرد کاغذی.
 - محدودیت درخواست اتمیک به‌ازای هر کاربر برای endpointهای بازار، تاریخچه، بک‌تست و معاملات آزمایشی.
 - Mini App فارسی RTL با React 18، TypeScript و Vite؛ شامل پنل Binance Spot/Futures، انتخاب تایم‌فریم، امتیاز هفت‌بازه‌ای، نمودار خطی، معاملات آزمایشی و فرم بک‌تست، علاوه بر امکانات قبلی.
@@ -88,7 +91,7 @@ nabzcoin-js/
 2. تکمیل بک‌تست هفت‌بازه‌ای مطابق همان موتور سیگنال زنده و paper-trade auto-exit.
 3. تکمیل گزارش روزانه/هفتگی و پایش سلامت سرویس.
 4. تعیین روش رسمی و امن secret injection برای OpenRouter/Gemini؛ تا آن زمان AI فعال نمی‌شود.
-5. حذف وابستگی مسیرهای اصلی بازار به CoinGecko و انتقال کامل ربات به Binance.
+5. تکمیل پوشش runtime و حذف کامل کدهای باقیماندهٔ بلااستفاده.
 6. تست موبایل واقعی Mini App و آزمون‌های امنیتی و بار.
 7. بررسی schema و migration آزمایشی، بدون اعمال روی تولید تا زمان تأیید.
 8. اجرای `tgcloud push` و `tgcloud migrate` فقط پس از تأیید صریح کاربر.
