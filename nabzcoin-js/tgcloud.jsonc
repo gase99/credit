@@ -28,6 +28,10 @@
     "weekly-performance-report": {
       "task": "sendWeeklyReport",
       "cron": "0 8 * * 1"
+    },
+    "data-retention-cleanup": {
+      "task": "cleanupData",
+      "cron": "0 3 * * *"
     }
   }
 }
