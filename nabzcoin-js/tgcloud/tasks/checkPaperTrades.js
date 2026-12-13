@@ -1,5 +1,5 @@
 import { api } from 'sdk';
-import { getTicker24h } from '../lib/binance.js';
+import { getAllFuturesPremiums, getTicker24h } from '../lib/binance.js';
 import { closePaperTrade, listAllOpenPaperTrades } from '../lib/trading-repository.js';
 import { getUser } from '../lib/repository.js';
 
@@ -16,13 +16,20 @@ export default async function () {
   if (!trades.length) return { checked: 0, closed: 0 };
 
   const snapshots = new Map();
-  for (const market of ['spot', 'futures']) {
-    if (!trades.some((trade) => trade.market === market)) continue;
+  if (trades.some((trade) => trade.market === 'spot')) {
     try {
-      snapshots.set(market, await getTicker24h(market));
+      snapshots.set('spot', await getTicker24h('spot'));
     } catch (error) {
-      console.warn('Paper trade market snapshot unavailable', market, error?.message || error);
-      snapshots.set(market, null);
+      console.warn('Paper trade market snapshot unavailable', 'spot', error?.message || error);
+      snapshots.set('spot', null);
+    }
+  }
+  if (trades.some((trade) => trade.market === 'futures')) {
+    try {
+      snapshots.set('futures', await getAllFuturesPremiums());
+    } catch (error) {
+      console.warn('Paper trade market snapshot unavailable', 'futures', error?.message || error);
+      snapshots.set('futures', null);
     }
   }
 
@@ -30,8 +37,10 @@ export default async function () {
   for (const trade of trades) {
     const snapshot = snapshots.get(trade.market);
     if (!snapshot || snapshot.stale) continue;
-    const ticker = snapshot.tickers.find((item) => item.symbol === trade.symbol);
-    const current = Number(ticker?.lastPrice);
+    const ticker = trade.market === 'futures'
+      ? snapshot.premiums?.find((item) => item.symbol === trade.symbol)
+      : snapshot.tickers?.find((item) => item.symbol === trade.symbol);
+    const current = Number(trade.market === 'futures' ? ticker?.markPrice : ticker?.lastPrice);
     if (!Number.isFinite(current) || current <= 0) continue;
 
     let reason = null;
