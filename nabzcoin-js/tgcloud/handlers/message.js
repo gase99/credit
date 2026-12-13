@@ -3,6 +3,7 @@ import { getCoin, normalizeSymbol } from '../lib/coingecko.js';
 import { getMarketOverview, getTicker24h } from '../lib/binance.js';
 import { getBinanceSignal } from '../lib/binance-signals.js';
 import { listSignalHistory } from '../lib/trading-repository.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 import {
   createAlert, ensureUser, listAlerts, listBookmarks,
 } from '../lib/repository.js';
@@ -64,11 +65,13 @@ export default async function (message) {
     if (command === '/help') return await send(chatId, helpText(), homeInlineKeyboard());
 
     if (command === '/market') {
+      await enforceRateLimit('binance_market', user.userId, 20);
       const snapshot = await getMarketOverview('spot');
       return await send(chatId, binanceMarketText(snapshot, user.digitStyle === 'persian'), marketKeyboard());
     }
 
     if (command === '/futures') {
+      await enforceRateLimit('binance_market', user.userId, 20);
       const snapshot = await getMarketOverview('futures');
       return await send(chatId, binanceMarketText(snapshot, user.digitStyle === 'persian'), {
         inline_keyboard: [
@@ -79,11 +82,13 @@ export default async function (message) {
     }
 
     if (command === '/signals') {
+      await enforceRateLimit('signal_history', user.userId, 30);
       const rows = await listSignalHistory({ limit: 10 });
       return await send(chatId, signalHistoryText(rows, user.digitStyle === 'persian'), homeInlineKeyboard());
     }
 
     if (command === '/signal') {
+      await enforceRateLimit('binance_signal', user.userId, 4);
       if (!parts[1]) return await send(chatId, 'قالب دستور:\n<code>/signal BTC</code> یا <code>/signal ETH futures</code>', homeInlineKeyboard());
       const rawPair = parts[1].toUpperCase().endsWith('USDT') ? parts[1] : parts[1] + 'USDT';
       const market = parts[2]?.toLowerCase() === 'futures' ? 'futures' : 'spot';
