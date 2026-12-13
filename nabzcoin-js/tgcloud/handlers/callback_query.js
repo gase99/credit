@@ -61,10 +61,12 @@ async function showCoin(query, user, rawSymbol) {
 
 export default async function (query) {
   if (!query?.id || !query?.from?.id) return;
+  let callbackAnswered = false;
   try {
+    await answer(query);
+    callbackAnswered = true;
     const user = await ensureUser(query.from);
     const data = String(query.data || '');
-    await answer(query);
 
     if (data.startsWith('nav:')) {
       const destination = data.slice(4);
@@ -111,9 +113,15 @@ export default async function (query) {
     if (/^alertquick:[A-Z0-9]{2,15}:(above|below):(2|5)$/.test(data)) {
       const [, symbol, direction, rawPercent] = data.split(':');
       const coin = await getCoin(symbol);
-      const current = Number(coin.current_price);
+      const current = Number(coin?.current_price);
+      if (!Number.isFinite(current) || current <= 0) {
+        throw new Error('Market price is invalid');
+      }
       const percentage = Number(rawPercent) / 100;
       const target = current * (direction === 'above' ? 1 + percentage : 1 - percentage);
+      if (!Number.isFinite(target) || target <= 0) {
+        throw new Error('Calculated alert price is invalid');
+      }
       await createAlert(user.userId, symbol, target, direction);
       return await edit(query, alertConfirmationText(symbol, target, user.digitStyle === 'persian'), homeInlineKeyboard());
     }
@@ -136,11 +144,16 @@ export default async function (query) {
     if (data === 'flow:cancel') return await edit(query, 'عملیات لغو شد.\n<code>──────────</code>', homeInlineKeyboard());
   } catch (error) {
     console.error('Callback failed:', error?.message || error);
+    if (!callbackAnswered) {
+      try {
+        await answer(query, 'انجام درخواست ممکن نشد؛ کمی بعد دوباره تلاش کنید.');
+      } catch {}
+    }
     try {
-      await answer(query, 'انجام درخواست ممکن نشد؛ کمی بعد دوباره تلاش کنید.');
-    } catch {}
-    try {
-      await edit(query, 'در دریافت اطلاعات مشکلی پیش آمد. لطفاً دوباره تلاش کنید.\n<code>──────────</code>', homeInlineKeyboard());
+      const safeMessage = error instanceof RangeError || error instanceof TypeError
+        ? error.message
+        : 'در دریافت اطلاعات مشکلی پیش آمد. لطفاً دوباره تلاش کنید.';
+      await edit(query, safeMessage + '\n<code>──────────</code>', homeInlineKeyboard());
     } catch {}
   }
 }

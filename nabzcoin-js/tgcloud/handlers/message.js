@@ -23,7 +23,10 @@ async function send(chatId, text, replyMarkup) {
 
 function parsePrice(value) {
   const latin = String(value ?? '')
-    .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/[۰-۹٠-٩]/g, (digit) => {
+      const index = '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
+      return String(index >= 0 ? index : '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+    })
     .replace(/[٬,]/g, '')
     .trim();
   const price = Number(latin);
@@ -36,20 +39,20 @@ export default async function (message) {
   const chatId = message?.chat?.id;
   if (!rawText || chatId === undefined || chatId === null || !message?.from?.id) return;
 
-  const user = await ensureUser(message.from);
-  const parts = rawText.split(/\s+/);
-  const command = parts[0].startsWith('/')
-    ? parts[0].split('@')[0].toLowerCase()
-    : ({
-        '📊 سیگنال‌های فعال': '/signals',
-        '💹 بازار': '/market',
-        '🔔 هشدارها': '/myalerts',
-        '⚙️ تنظیمات': '/settings',
-        'ℹ️ راهنما': '/help',
-        'نشان‌شده‌ها': '/bookmarks',
-      })[rawText] || '';
-
   try {
+    const user = await ensureUser(message.from);
+    const parts = rawText.split(/\s+/);
+    const command = parts[0].startsWith('/')
+      ? parts[0].split('@')[0].toLowerCase()
+      : ({
+          '📊 سیگنال‌های فعال': '/signals',
+          '💹 بازار': '/market',
+          '🔔 هشدارها': '/myalerts',
+          '⚙️ تنظیمات': '/settings',
+          'ℹ️ راهنما': '/help',
+          'نشان‌شده‌ها': '/bookmarks',
+        })[rawText] || '';
+
     if (command === '/start') {
       await send(chatId, '<b>نبض‌کوین؛ نبض بازار رمزارز</b>\nنمایی روشن از بازار، تحلیل تکنیکال و هشدارهای قیمت.\n\nبرای شروع یکی از گزینه‌های زیر را انتخاب کنید.\n<code>──────────</code>', homeInlineKeyboard());
       return await send(chatId, 'منوی اصلی برای دسترسی سریع فعال شد.', mainKeyboard());
@@ -87,7 +90,8 @@ export default async function (message) {
       const symbol = normalizeSymbol(parts[1]);
       const target = parsePrice(parts[2]);
       const coin = await getCoin(symbol);
-      const current = Number(coin.current_price);
+      const current = Number(coin?.current_price);
+      if (!Number.isFinite(current) || current <= 0) throw new Error('Market price is invalid');
       const direction = target >= current ? 'above' : 'below';
       await createAlert(user.userId, symbol, target, direction);
       return await send(chatId, alertConfirmationText(symbol, target, user.digitStyle === 'persian'), homeInlineKeyboard());
@@ -110,6 +114,9 @@ export default async function (message) {
     if (command) return await send(chatId, 'این دستور شناخته نشد. برای راهنما /help را بفرستید.', homeInlineKeyboard());
   } catch (error) {
     console.error('Message handler failed:', error?.message || error);
-    return await send(chatId, 'دریافت اطلاعات با مشکل روبه‌رو شد. لطفاً کمی بعد دوباره تلاش کنید.\n<code>──────────</code>', homeInlineKeyboard());
+    const safeMessage = error instanceof RangeError || error instanceof TypeError
+      ? error.message
+      : 'دریافت اطلاعات با مشکل روبه‌رو شد. لطفاً کمی بعد دوباره تلاش کنید.';
+    return await send(chatId, safeMessage + '\n<code>──────────</code>', homeInlineKeyboard());
   }
 }
