@@ -25,8 +25,9 @@ export function normalizeInterval(value) {
 }
 
 export function normalizePair(value) {
-  const pair = String(value ?? '').trim().toUpperCase().replace(/\s+/g, '');
-  if (!/^[A-Z0-9]{2,20}USDT$/.test(pair)) {
+  const pair = String(value ?? '').trim().toUpperCase().replace(/\s+/g, '').replace(/\/USDT$/, 'USDT');
+  const base = pair.endsWith('USDT') ? pair.slice(0, -4) : '';
+  if (!/^[A-Z0-9]{2,20}$/.test(base) || base.endsWith('USDT')) {
     throw new TypeError('نماد باید یک جفت‌ارز معتبر با مظنه USDT باشد.');
   }
   return pair;
@@ -47,7 +48,7 @@ export function normalizeKline(row) {
   const takerBuyQuoteVolume = Number(row[10]);
 
   const numbers = [openTime, open, high, low, close, volume, closeTime, quoteVolume, trades, takerBuyBaseVolume, takerBuyQuoteVolume];
-  if (!numbers.every(Number.isFinite) || openTime < 0 || closeTime <= openTime) return null;
+  if (!numbers.every(Number.isFinite) || !Number.isInteger(trades) || openTime < 0 || closeTime <= openTime) return null;
   if ([open, high, low, close].some((price) => price <= 0)) return null;
   if (high < Math.max(open, close, low) || low > Math.min(open, close, high)) return null;
   if ([volume, quoteVolume, trades, takerBuyBaseVolume, takerBuyQuoteVolume].some((value) => value < 0)) return null;
