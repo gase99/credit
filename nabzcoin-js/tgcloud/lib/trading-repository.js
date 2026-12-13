@@ -366,3 +366,12 @@ export async function listRecentServiceHealth(limit = 50) {
     .limit(Math.max(1, Math.min(Number(limit) || 50, 200)))
     .all();
 }
+
+
+export async function listAllOpenPaperTrades(limit = 1000) {
+  return db.select().from(paperTrades)
+    .where(eq(paperTrades.status, 'open'))
+    .orderBy(desc(paperTrades.openedAt), desc(paperTrades.id))
+    .limit(Math.max(1, Math.min(Number(limit) || 1000, 2000)))
+    .all();
+}
