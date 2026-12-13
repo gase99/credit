@@ -1,6 +1,6 @@
 import { api } from 'sdk';
 import { getCoin, normalizeSymbol } from '../lib/coingecko.js';
-import { getMarketOverview } from '../lib/binance.js';
+import { getMarketOverview, getTicker24h } from '../lib/binance.js';
 import { getBinanceSignal } from '../lib/binance-signals.js';
 import {
   addBookmark, createAlert, deactivateAlert, ensureUser,
@@ -107,15 +107,17 @@ export default async function (query) {
 
     if (/^alertpick:[A-Z0-9]{2,15}$/.test(data)) {
       const symbol = data.split(':')[1];
-      const coin = await getCoin(symbol);
-      return await edit(query, 'قیمت فعلی <code>' + symbol + '/USDT</code>: <code>' + String(coin.current_price) + '</code>\nدرصد تغییر هدف را انتخاب کنید:', quickAlertKeyboard(symbol));
+      const snapshot = await getTicker24h('spot', symbol + 'USDT');
+      const current = Number(snapshot.tickers[0]?.lastPrice);
+      if (snapshot.stale || !Number.isFinite(current) || current <= 0) throw new Error('Binance price is unavailable or stale');
+      return await edit(query, 'قیمت فعلی <code>' + symbol + '/USDT</code>: <code>' + String(current) + '</code>\nدرصد تغییر هدف را انتخاب کنید:', quickAlertKeyboard(symbol));
     }
 
     if (/^alertquick:[A-Z0-9]{2,15}:(above|below):(2|5)$/.test(data)) {
       const [, symbol, direction, rawPercent] = data.split(':');
-      const coin = await getCoin(symbol);
-      const current = Number(coin?.current_price);
-      if (!Number.isFinite(current) || current <= 0) throw new Error('Market price is invalid');
+      const snapshot = await getTicker24h('spot', symbol + 'USDT');
+      const current = Number(snapshot.tickers[0]?.lastPrice);
+      if (snapshot.stale || !Number.isFinite(current) || current <= 0) throw new Error('Binance market price is unavailable or stale');
       const percentage = Number(rawPercent) / 100;
       const target = current * (direction === 'above' ? 1 + percentage : 1 - percentage);
       if (!Number.isFinite(target) || target <= 0) throw new Error('Calculated alert price is invalid');
