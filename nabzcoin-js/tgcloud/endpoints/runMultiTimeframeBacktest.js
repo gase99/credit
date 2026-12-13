@@ -44,7 +44,7 @@ export default async function (input, ctx) {
     const baseEnd = base.candles[base.candles.length - 1].closeTime;
 
     const historyEntries = await Promise.all(SUPPORTED_INTERVALS.map(async (interval) => {
-      const startTime = baseStart - (65 * INTERVAL_MS[interval]);
+      const startTime = baseStart - (250 * INTERVAL_MS[interval]);
       const snapshot = await getHistoricalKlines({
         market,
         symbol,
