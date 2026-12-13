@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { callEndpoint, hasServerlessBridge } from './telegram';
+import PaperTradingPanel from './PaperTradingPanel';
 
 type Market = 'spot' | 'futures';
 type Interval = '1m' | '5m' | '15m' | '1h' | '4h' | '1d' | '1w';
@@ -38,6 +39,7 @@ type Signal = {
   action: 'BUY' | 'LONG' | 'SHORT' | 'NO_ACTION';
   score: number;
   tradable: boolean;
+  signalId?: number | null;
   reason?: string | null;
   entry?: number | null;
   stopLoss?: number | null;
@@ -223,6 +225,7 @@ export default function BinancePanel() {
             </div>
           ) : <p className="binance-no-trade">شرایط کامل نیست؛ فعلاً معامله‌ای پیشنهاد نمی‌شود.</p>}
           <p className="binance-disclaimer">امتیاز الگوریتمی است، نه احتمال موفقیت. این خروجی سفارش واقعی ثبت نمی‌کند.</p>
+          <PaperTradingPanel signal={signal} />
         </article>
       )}
 
