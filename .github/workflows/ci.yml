@@ -26,7 +26,6 @@ jobs:
         run: pytest
 
   nabzcoin-js:
-    if: hashFiles('nabzcoin-js/package.json') != ''
     runs-on: ubuntu-latest
     defaults:
       run:
