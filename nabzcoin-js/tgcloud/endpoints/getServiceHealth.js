@@ -1,9 +1,11 @@
 import { EndpointError } from 'sdk';
 import { listRecentServiceHealth } from '../lib/trading-repository.js';
+import { enforceRateLimit } from '../lib/rate-limit.js';
 
 export default async function (_input, ctx) {
   const userId = Number(ctx?.initData?.user?.id);
   if (!Number.isSafeInteger(userId) || userId <= 0) throw new EndpointError('اطلاعات کاربر تلگرام معتبر نیست.');
+  await enforceRateLimit('service_health', userId, 20);
   try {
     const rows = await listRecentServiceHealth(20);
     const latest = new Map();
