@@ -235,3 +235,62 @@ export async function getAllFuturesPremiums() {
   })).filter((row) => row.symbol && Number.isFinite(row.markPrice) && row.markPrice > 0);
   return { premiums, stale: result.stale, fetchedAt: result.fetchedAt };
 }
+
+
+export async function getHistoricalKlines({
+  market = 'spot',
+  symbol,
+  interval = '1h',
+  startTime,
+  endTime = Date.now(),
+  maxCandles = 20_000,
+} = {}) {
+  const type = normalizeMarketType(market);
+  const pair = normalizePair(symbol);
+  const timeframe = normalizeInterval(interval);
+  const start = Number(startTime);
+  const end = Number(endTime);
+  const maximum = Math.max(60, Math.min(Number(maxCandles) || 20_000, 20_000));
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
+    throw new TypeError('بازه زمانی کندل‌ها معتبر نیست.');
+  }
+
+  const rows = [];
+  let cursor = Math.floor(start);
+  let pages = 0;
+  while (cursor <= end && rows.length < maximum && pages < 20) {
+    const url = new URL(baseUrl(type) + '/klines');
+    url.searchParams.set('symbol', pair);
+    url.searchParams.set('interval', timeframe);
+    url.searchParams.set('startTime', String(cursor));
+    url.searchParams.set('endTime', String(Math.floor(end)));
+    url.searchParams.set('limit', '1000');
+    const page = await requestJson(url.toString(), 'historical ' + timeframe + ' klines');
+    if (!Array.isArray(page) || !page.length) break;
+    rows.push(...page);
+    const lastOpenTime = Number(page[page.length - 1]?.[0]);
+    const nextCursor = lastOpenTime + 1;
+    if (!Number.isFinite(nextCursor) || nextCursor <= cursor) {
+      throw new BinanceMarketError('صفحه‌بندی داده تاریخی پیشرفت نکرد.');
+    }
+    cursor = nextCursor;
+    pages += 1;
+    if (page.length < 1000) break;
+  }
+  if (pages >= 20 && cursor <= end && rows.length >= maximum) {
+    throw new BinanceMarketError('بازه تاریخی از سقف داده قابل دریافت بیشتر است.');
+  }
+
+  const candles = normalizeKlines(rows, Date.now())
+    .filter((candle) => candle.closeTime <= end)
+    .slice(-maximum);
+  return {
+    market: type,
+    symbol: pair,
+    interval: timeframe,
+    candles,
+    stale: false,
+    pages,
+    fetchedAt: Date.now(),
+  };
+}
