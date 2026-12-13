@@ -133,7 +133,7 @@ export function coinText(coin, signal, persian = false) {
     lines.push('هدف اول: <code>' + formatPrice(signal.target1, persian) + '</code> · هدف دوم: <code>' + formatPrice(signal.target2, persian) + '</code>');
     lines.push('حد ضرر: <code>' + formatPrice(signal.stopLoss, persian) + '</code>');
     lines.push('RSI واقعی: <code>' + formatNumber(signal.rsi, 2, persian) + '</code> · MACD: <code>' + formatNumber(signal.macd, 6, persian) + '</code>');
-    lines.push('اطمینان: <code>' + formatNumber(signal.confidence, 0, persian) + '%</code> · تعداد کندل: <code>' + formatNumber(signal.candleCount, 0, persian) + '</code>');
+    lines.push('امتیاز تکنیکال: <code>' + formatNumber(signal.confidence, 0, persian) + '%</code> · تعداد کندل: <code>' + formatNumber(signal.candleCount, 0, persian) + '</code>');
   } else {
     lines.push('برای این رمزارز دادهٔ کافی جهت ساخت سیگنال معتبر وجود ندارد.');
   }
@@ -150,7 +150,7 @@ export function signalText(signal, persian = false) {
     + 'هدف اول: <code>' + formatPrice(signal.target1, persian) + '</code> · هدف دوم: <code>' + formatPrice(signal.target2, persian) + '</code>\n'
     + 'حد ضرر: <code>' + formatPrice(signal.stopLoss, persian) + '</code>\n'
     + 'RSI: <code>' + formatNumber(signal.rsi, 2, persian) + '</code> · MACD: <code>' + formatNumber(signal.macd, 6, persian) + '</code>\n'
-    + 'تغییر ۲۴ساعته: <code>' + formatPercent(signal.change24h, persian) + '</code> · اطمینان: <code>' + formatNumber(signal.confidence, 0, persian) + '%</code>\n'
+    + 'تغییر ۲۴ساعته: <code>' + formatPercent(signal.change24h, persian) + '</code> · امتیاز تکنیکال: <code>' + formatNumber(signal.confidence, 0, persian) + '%</code>\n'
     + separator();
 }
 
