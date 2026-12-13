@@ -18,11 +18,11 @@
       "cron": "*/5 * * * *"
     },
     "paper-trade-monitor": {
-      "task": "checkPaperTrades",
+      "task": "enqueuePaperTradeMonitor",
       "cron": "* * * * *"
     },
     "watchlist-signal-scan": {
-      "task": "scanWatchlistSignals",
+      "task": "enqueueWatchlistScan",
       "cron": "*/15 * * * *"
     },
     "daily-performance-report": {
