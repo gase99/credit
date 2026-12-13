@@ -55,7 +55,15 @@ export async function saveSignalHistory(signal, sourceKey) {
     ) VALUES (
       :source_key, :market, :symbol, :action, :score, :entry, :stop_loss,
       :take_profit_1, :take_profit_2, :engine_version, :timeframe_scores_json, :snapshot_json
-    ) ON CONFLICT(source_key) DO NOTHING`,
+    ) ON CONFLICT(source_key) DO UPDATE SET
+      action = excluded.action,
+      score = excluded.score,
+      entry = excluded.entry,
+      stop_loss = excluded.stop_loss,
+      take_profit_1 = excluded.take_profit_1,
+      take_profit_2 = excluded.take_profit_2,
+      timeframe_scores_json = excluded.timeframe_scores_json,
+      snapshot_json = excluded.snapshot_json`,
     {
       ':source_key': key,
       ':market': market,
