@@ -61,6 +61,10 @@ export const signalHistory = table('signal_history', {
   sourceKeyUnique: uniqueIndex('signal_history_source_key_uq').on(t.sourceKey),
   marketSymbolCreatedIndex: index('signal_history_market_symbol_created_idx').on(t.market, t.symbol, t.createdAt),
   marketCreatedIndex: index('signal_history_market_created_idx').on(t.market, t.createdAt),
+  marketCheck: check('signal_history_market_check', sql`${t.market} IN ('spot', 'futures')`),
+  actionCheck: check('signal_history_action_check', sql`${t.action} IN ('BUY', 'LONG', 'SHORT', 'NO_ACTION')`),
+  scoreCheck: check('signal_history_score_check', sql`${t.score} BETWEEN -100 AND 100`),
+  spotActionCheck: check('signal_history_spot_action_check', sql`${t.market} != 'spot' OR ${t.action} != 'SHORT'`),
 }));
 
 export const paperTrades = table('paper_trades', {
@@ -89,6 +93,8 @@ export const paperTrades = table('paper_trades', {
   entryPriceCheck: check('paper_trades_entry_price_check', sql`${t.entryPrice} > 0`),
   quantityCheck: check('paper_trades_quantity_check', sql`${t.quantity} > 0`),
   feesCheck: check('paper_trades_fees_check', sql`${t.feesPaid} >= 0`),
+  marketCheck: check('paper_trades_market_check', sql`${t.market} IN ('spot', 'futures')`),
+  spotSideCheck: check('paper_trades_spot_side_check', sql`${t.market} != 'spot' OR ${t.side} = 'long'`),
 }));
 
 export const backtestRuns = table('backtest_runs', {
@@ -111,6 +117,8 @@ export const backtestRuns = table('backtest_runs', {
   statusCheck: check('backtest_runs_status_check', sql`${t.status} IN ('queued', 'running', 'completed', 'failed')`),
   capitalCheck: check('backtest_runs_capital_check', sql`${t.initialCapital} > 0`),
   timeRangeCheck: check('backtest_runs_time_range_check', sql`${t.endTime} > ${t.startTime}`),
+  marketCheck: check('backtest_runs_market_check', sql`${t.market} IN ('spot', 'futures')`),
+  intervalCheck: check('backtest_runs_interval_check', sql`${t.interval} IN ('1m', '5m', '15m', '1h', '4h', '1d', '1w')`),
 }));
 
 export const userReports = table('user_reports', {
