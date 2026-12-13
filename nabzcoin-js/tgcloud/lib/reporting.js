@@ -25,10 +25,11 @@ function summarize(trades) {
   const grossProfit = wins.reduce((sum, value) => sum + value, 0);
   const grossLoss = Math.abs(losses.reduce((sum, value) => sum + value, 0));
   const fees = trades.reduce((sum, trade) => sum + (Number(trade.feesPaid) || 0), 0);
-  const byMarket = {
-    spot: values.reduce((sum, value, index) => sum + (trades[index]?.market === 'spot' ? value : 0), 0),
-    futures: values.reduce((sum, value, index) => sum + (trades[index]?.market === 'futures' ? value : 0), 0),
-  };
+  const byMarket = { spot: 0, futures: 0 };
+  for (const trade of trades) {
+    const pnl = Number(trade.realizedPnl);
+    if (Number.isFinite(pnl) && Object.hasOwn(byMarket, trade.market)) byMarket[trade.market] += pnl;
+  }
   return {
     totalTrades: values.length,
     wins: wins.length,
