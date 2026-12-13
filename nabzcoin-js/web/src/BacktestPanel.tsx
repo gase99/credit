@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { callEndpoint, hasServerlessBridge } from './telegram';
 
 type Market = 'spot' | 'futures';
@@ -67,7 +68,7 @@ export default function BacktestPanel() {
     loadHistory().catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'دریافت تاریخچه بک‌تست ناموفق بود.'));
   }, []);
 
-  async function execute(event: React.FormEvent<HTMLFormElement>) {
+  async function execute(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!hasServerlessBridge()) {
       setError('اجرای بک‌تست فقط داخل Mini App تلگرام فعال است.');
