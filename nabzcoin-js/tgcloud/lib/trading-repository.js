@@ -1,5 +1,5 @@
 import { db } from 'sdk';
-import { and, desc, eq } from 'sdk/db';
+import { and, desc, eq, gte, lt } from 'sdk/db';
 import { backtestRuns, paperTrades, signalHistory, userReports, users } from '../schema.js';
 
 const MAX_OPEN_PAPER_TRADES_PER_USER = 10;
@@ -315,4 +315,55 @@ export async function getPaperTrade(userId, tradeId) {
     eq(paperTrades.id, id),
     eq(paperTrades.userId, owner),
   )).get();
+}
+
+
+export async function listReportRecipients() {
+  return db.select({
+    userId: users.userId,
+    firstName: users.firstName,
+    digitStyle: users.digitStyle,
+  }).from(users).where(eq(users.notificationsEnabled, true)).all();
+}
+
+export async function listClosedPaperTrades(userId, startTime, endTime) {
+  const owner = userIdOf(userId);
+  const start = new Date(Number(startTime));
+  const end = new Date(Number(endTime));
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+    throw new TypeError('بازه گزارش معتبر نیست.');
+  }
+  return db.select().from(paperTrades).where(and(
+    eq(paperTrades.userId, owner),
+    eq(paperTrades.status, 'closed'),
+    gte(paperTrades.closedAt, start),
+    lt(paperTrades.closedAt, end),
+  )).orderBy(desc(paperTrades.closedAt), desc(paperTrades.id)).all();
+}
+
+export async function recordServiceHealth({ service, status, latencyMs = null, errorCode = null, details = '' }) {
+  const name = String(service ?? '').trim().slice(0, 80);
+  if (!name) throw new TypeError('نام سرویس معتبر نیست.');
+  if (!['ok', 'degraded', 'down'].includes(status)) throw new TypeError('وضعیت سلامت معتبر نیست.');
+  const latency = latencyMs === null ? null : Number(latencyMs);
+  if (latency !== null && (!Number.isFinite(latency) || latency < 0)) throw new TypeError('زمان پاسخ معتبر نیست.');
+  await db.run(
+    `INSERT INTO service_health (service, status, latency_ms, error_code, details)
+     VALUES (:service, :status, :latency_ms, :error_code, :details)`,
+    {
+      ':service': name,
+      ':status': status,
+      ':latency_ms': latency,
+      ':error_code': errorCode ? String(errorCode).slice(0, 80) : null,
+      ':details': String(details || '').slice(0, 500),
+    },
+  );
+}
+
+export async function listRecentServiceHealth(limit = 50) {
+  const { serviceHealth } = await import('../schema.js');
+  return db.select().from(serviceHealth)
+    .orderBy(desc(serviceHealth.checkedAt), desc(serviceHealth.id))
+    .limit(Math.max(1, Math.min(Number(limit) || 50, 200)))
+    .all();
 }
