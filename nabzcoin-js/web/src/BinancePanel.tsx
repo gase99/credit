@@ -46,7 +46,13 @@ type Signal = {
   takeProfit1?: number | null;
   takeProfit2?: number | null;
   timeframeScores?: Record<Interval, number>;
-  timeframeDetails?: Record<string, { rsi: number; score: number; candleCount: number }>;
+  timeframeDetails?: Record<string, {
+    rsi: number;
+    score: number;
+    candleCount: number;
+    macd?: { histogram: number };
+    indicators?: { adx?: { adx: number }; atrPercent?: number; volumeRatio?: number | null };
+  }>;
   marketContext?: { markPrice?: number; indexPrice?: number; fundingRate?: number; lastPrice?: number; stale?: boolean };
 };
 
@@ -217,6 +223,15 @@ export default function BinancePanel() {
               <div key={item}><span>{item}</span><b>{signal.timeframeScores?.[item] ?? '—'}</b></div>
             ))}
           </div>
+          {signal.timeframeDetails?.['1h'] && (
+            <div className="binance-indicator-grid">
+              <div><span>RSI 1h</span><b>{signal.timeframeDetails['1h'].rsi.toFixed(1)}</b></div>
+              <div><span>ADX 1h</span><b>{signal.timeframeDetails['1h'].indicators?.adx?.adx.toFixed(1) ?? '—'}</b></div>
+              <div><span>ATR ٪</span><b>{signal.timeframeDetails['1h'].indicators?.atrPercent?.toFixed(2) ?? '—'}</b></div>
+              <div><span>حجم نسبی</span><b>{signal.timeframeDetails['1h'].indicators?.volumeRatio?.toFixed(2) ?? '—'}×</b></div>
+              <div><span>MACD Hist</span><b>{signal.timeframeDetails['1h'].macd?.histogram.toFixed(5) ?? '—'}</b></div>
+            </div>
+          )}
           {signal.market === 'futures' && signal.marketContext?.fundingRate !== undefined && (
             <p className="binance-funding-line">Mark Price: {money(signal.marketContext.markPrice)} · نرخ Funding: {(signal.marketContext.fundingRate * 100).toFixed(4)}٪</p>
           )}
