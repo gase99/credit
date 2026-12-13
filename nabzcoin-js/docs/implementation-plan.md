@@ -54,7 +54,7 @@
 - [x] fee، slippage، position sizing و metrics پایه
 - [x] ذخیره اجرای بک‌تست و endpointهای run/history
 - [x] فرم و نتایج بک‌تست در Mini App
-- [ ] بک‌تست چندبازه‌ای با هم‌ترازسازی زمانی ۷ تایم‌فریم
+- [x] بک‌تست هفت‌بازه‌ای با همان موتور سیگنال زنده و فیلتر زمانی کندل‌های بسته‌شده
 - [ ] گزارش نتایج بر اساس symbol، market، interval و strategy version
 - [ ] walk-forward و out-of-sample validation
 
