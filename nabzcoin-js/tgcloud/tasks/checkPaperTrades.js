@@ -16,22 +16,21 @@ export default async function () {
   if (!trades.length) return { checked: 0, closed: 0 };
 
   const snapshots = new Map();
-  for (const trade of trades) {
-    const key = trade.market + ':' + trade.symbol;
-    if (snapshots.has(key)) continue;
+  for (const market of ['spot', 'futures']) {
+    if (!trades.some((trade) => trade.market === market)) continue;
     try {
-      snapshots.set(key, await getTicker24h(trade.market, trade.symbol));
+      snapshots.set(market, await getTicker24h(market));
     } catch (error) {
-      console.warn('Paper trade market price unavailable', key, error?.message || error);
-      snapshots.set(key, null);
+      console.warn('Paper trade market snapshot unavailable', market, error?.message || error);
+      snapshots.set(market, null);
     }
   }
 
   let closedCount = 0;
   for (const trade of trades) {
-    const snapshot = snapshots.get(trade.market + ':' + trade.symbol);
+    const snapshot = snapshots.get(trade.market);
     if (!snapshot || snapshot.stale) continue;
-    const ticker = snapshot.tickers[0];
+    const ticker = snapshot.tickers.find((item) => item.symbol === trade.symbol);
     const current = Number(ticker?.lastPrice);
     if (!Number.isFinite(current) || current <= 0) continue;
 
