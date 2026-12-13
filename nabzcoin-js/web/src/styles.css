@@ -553,3 +553,24 @@ button:disabled { opacity: .55; cursor: wait; }
   direction: ltr;
   text-align: right;
 }
+
+
+.binance-indicator-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0;
+}
+.binance-indicator-grid div {
+  display: grid;
+  gap: 5px;
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, .07);
+  text-align: center;
+}
+.binance-indicator-grid span { color: var(--muted, #94a3b8); font-size: 9px; }
+.binance-indicator-grid b { font-size: 10px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .binance-indicator-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
