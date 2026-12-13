@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { AppRoot } from '@telegram-apps/telegram-ui';
 import BinancePanel from './BinancePanel';
 import BacktestPanel from './BacktestPanel';
+import SignalHistoryPanel from './SignalHistoryPanel';
 import {
   callEndpoint,
   hasServerlessBridge,
@@ -256,6 +257,7 @@ export default function App() {
         </section>
 
         <BinancePanel />
+        <SignalHistoryPanel />
         <BacktestPanel />
 
         <section className="section-block">
