@@ -33,7 +33,8 @@
 - [x] Entry، SL، TP1، TP2 بر اساس ATR و رد کردن داده stale/ناقص
 - [x] endpoint امن Mini App برای داده و سیگنال Binance
 - [ ] کالیبراسیون score با داده out-of-sample؛ تا آن زمان score probability نیست
-- [ ] مدیریت شرایط gap، volatility spikes، liquidity و funding/mark price Futures
+- [x] دریافت mark price و funding rate برای Futures و استفاده از mark price در paper monitoring
+- [ ] مدیریت شرایط gap، volatility spikes و liquidity
 - [ ] بک‌تست چندبازه‌ای دقیقاً با همین موتور live
 
 ## فاز سه — تاریخچه و Paper Trading
@@ -42,7 +43,7 @@
 - [x] شروع معامله فقط از سیگنال ذخیره‌شده؛ قیمت و risk levels از سمت سرور خوانده می‌شوند
 - [x] محاسبه کارمزد فرضی و بستن معامله با قیمت بازار
 - [x] endpointهای history/open/close و UI اولیه معاملات آزمایشی
-- [ ] auto-monitoring حد ضرر/حد سود و بستن خودکار معاملات باز
+- [x] پایش خودکار حد ضرر و TP1 و بستن معاملات آزمایشی باز
 - [ ] تنظیمات قابل تغییر fee/slippage و اندازه موقعیت per-user
 - [ ] گزارش equity curve و آمار کامل معاملات کاغذی
 
@@ -69,9 +70,11 @@
 ## فاز شش — گزارش و عملیات
 - [ ] گزارش روزانه و هفتگی per-user
 - [ ] گزارش نرخ برد، expectancy، profit factor، max drawdown، fees/slippage و تفکیک نماد/بازار/تایم‌فریم
-- [ ] پایش Binance Spot/Futures، AI provider، Telegram Bot API و زمان پاسخ
+- [x] پایش Binance Spot/Futures و ثبت latency/status
+- [ ] پایش AI provider و Telegram Bot API پس از فعال‌سازی امن
 - [ ] هشدار خرابی، recovery و stale data
-- [ ] rate limiting و circuit breaker سراسری
+- [x] rate limiting اتمیک per-user برای endpointهای سنگین
+- [ ] circuit breaker سراسری و quota guard برای providerها
 - [ ] پاک‌سازی داده‌های قدیمی و retention policy
 
 ## فاز هفت — پذیرش و انتشار
@@ -88,7 +91,7 @@
 - PR: #4 به شاخه `feature/nabzcoin-js-rewrite`، هنوز باز و draft است.
 - Issue اصلی: #3.
 - نسخه Python در ریشه تغییر نکرده است.
-- فاز یک داده Binance، شاخص‌ها و موتور چندبازه‌ای، persistence اولیه، بک‌تست تک‌بازه‌ای و UI اولیه در کد اضافه شده‌اند.
+- فاز یک داده Binance، شاخص‌ها و موتور چندبازه‌ای، persistence اولیه، بک‌تست تک‌بازه‌ای، paper-trade monitor، گزارش‌های زمان‌بندی‌شده و UI اولیه در کد اضافه شده‌اند.
 - تست‌های JavaScript و build در GitHub Actions تا مرحله فعلی موفق بوده‌اند؛ CI نهایی commitهای اخیر باید دوباره تأیید شود.
 - هیچ runtime test روی ربات واقعی، migration، push یا production deployment انجام نشده است.
 - روش امن تزریق secrets برای AI هنوز تأیید نشده است.
